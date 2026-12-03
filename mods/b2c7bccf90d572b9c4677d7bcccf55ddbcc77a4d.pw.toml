@@ -1,0 +1,8 @@
+name = "create-cobblestone-deepslate-generators-1.4.6-neoforge+1.21.1"
+filename = "create-cobblestone-deepslate-generators-1.4.6-neoforge+1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/F2XXc3ws/versions/GBDR4YSy/create-cobblestone-deepslate-generators-1.4.6-neoforge%2B1.21.1.jar"
+hash-format = "sha256"
+hash = "4007181739341fa9e8f4f73039c071c02dc6944f9593b4fd5a8cd916f2da476a"

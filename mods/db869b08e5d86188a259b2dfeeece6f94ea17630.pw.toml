@@ -1,0 +1,8 @@
+name = "EMIProfessions-neoforge-1.21.1-1.0.3"
+filename = "EMIProfessions-neoforge-1.21.1-1.0.3.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/LGVihYcz/versions/wGOa5uxT/EMIProfessions-neoforge-1.21.1-1.0.3.jar"
+hash-format = "sha256"
+hash = "69e11dce3193422e0b6edb27d7d50d36e30bec3e85e1a515bf81ca0d69baa44e"

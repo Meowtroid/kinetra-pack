@@ -1,0 +1,8 @@
+name = "createsa_tank_fix-1.3"
+filename = "createsa_tank_fix-1.3.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/LANuxfjR/versions/4VObKKFd/createsa_tank_fix-1.3.jar"
+hash-format = "sha256"
+hash = "1ee01d7687f04929732ed5515c36087e518983b95cbe637af5cdbcd375002e7a"

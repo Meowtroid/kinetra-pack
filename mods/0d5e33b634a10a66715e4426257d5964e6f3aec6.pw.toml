@@ -1,0 +1,8 @@
+name = "cbc_going_ballistic-0.3.2"
+filename = "cbc_going_ballistic-0.3.2.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/xxaCKdq3/versions/D0eUHVAH/cbc_going_ballistic-0.3.2.jar"
+hash-format = "sha256"
+hash = "c03a43fd2db353f5d99a1fe30ba0978682459c1dfae82dcdc3b64f48de9afc43"

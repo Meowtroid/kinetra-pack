@@ -1,0 +1,8 @@
+name = "aeroencasedpipe-1.0.7"
+filename = "aeroencasedpipe-1.0.7.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/DdAlVT8M/versions/pKFEfjEB/aeroencasedpipe-1.0.7.jar"
+hash-format = "sha256"
+hash = "1791aa8ca581a0bbfaec604ca4ac1acd4cccb77345adfad5660e86aa3f11ccb4"

@@ -1,0 +1,8 @@
+name = "balm-neoforge-1.21.1-21.0.67"
+filename = "balm-neoforge-1.21.1-21.0.67.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/MBAkmtvl/versions/gMedgtzL/balm-neoforge-1.21.1-21.0.67.jar"
+hash-format = "sha256"
+hash = "eaae887582a67a02f55a970ec2d7353f1886a99924ed6144aa4d898266606c34"

@@ -1,0 +1,8 @@
+name = "MOAdecor ELECTRONICS 1.21.1.A"
+filename = "MOAdecor ELECTRONICS 1.21.1.A.jar"
+side = "client"
+
+[download]
+url = "https://mediafilez.forgecdn.net/files/5891/841/MOAdecor%20ELECTRONICS%201.21.1.A.jar"
+hash-format = "sha256"
+hash = "ae430d6fafab992bb5374066dc30124bc71992fd995c63be12c45e99e52609ca"

@@ -1,0 +1,8 @@
+name = "Reactions-neoforge-0.9.1+1.21.1"
+filename = "Reactions-neoforge-0.9.1+1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/8HLtNhbi/versions/ubKmYqWZ/Reactions-neoforge-0.9.1%2B1.21.1.jar"
+hash-format = "sha256"
+hash = "dd7fdac6150a9e77e5bd9356ff40d2bacfe358605e1f54e3aaf28bc0366a9ee2"

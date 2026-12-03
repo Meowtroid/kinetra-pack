@@ -1,0 +1,8 @@
+name = "create_flight_control-neoforge-0.8.5"
+filename = "create_flight_control-neoforge-0.8.5.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/IGVrnkhH/versions/7EiOHIDJ/create_flight_control-neoforge-0.8.5.jar"
+hash-format = "sha256"
+hash = "d8bb4d474ae798b4fd12eb5e5e4f34e7d4b63d451a236d37516f73f194cf5cc4"

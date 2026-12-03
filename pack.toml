@@ -1,0 +1,12 @@
+name = "Kinetra Labs"
+version = "2026.12.03"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "0dcbbec67d0b0b0977f00d93c4fbb6c5833d74640581c6e888246745de2b3536"
+
+[versions]
+minecraft = "1.21.1"
+neoforge = "21.1.250"

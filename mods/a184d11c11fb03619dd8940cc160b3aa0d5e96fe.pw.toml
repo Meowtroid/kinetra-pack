@@ -1,0 +1,8 @@
+name = "create_more_automation-0.5.2-neoforge-1.21.1"
+filename = "create_more_automation-0.5.2-neoforge-1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/7iJ65LNI/versions/en1TN4J7/create_more_automation-0.5.2-neoforge-1.21.1.jar"
+hash-format = "sha256"
+hash = "2e85408b5480667af7b2e8be4569f147d070f7be7d0d2985aade6d3adc3d8977"

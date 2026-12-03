@@ -1,0 +1,8 @@
+name = "Structures v4.5"
+filename = "Structures v4.5.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/6lxFhM2b/versions/n2wtmySG/Structures%20v4.5.jar"
+hash-format = "sha256"
+hash = "61f1b3c56a1bec86f292491abfa4d83ec6b8ca501fcbe04609c95f72e1fe1947"

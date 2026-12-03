@@ -1,0 +1,8 @@
+name = "createautomatics-1.0.1"
+filename = "createautomatics-1.0.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/UEmUkPnV/versions/UggaJy6l/createautomatics-1.0.1.jar"
+hash-format = "sha256"
+hash = "5bd847fa3ee45270650907fa9b75f351ead752fe8b1d6ab019ea11365f41f3c5"

@@ -1,0 +1,8 @@
+name = "tracks_plus-1.0.6b7"
+filename = "tracks_plus-1.0.6b7.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/E8eHF2Yl/versions/qUDRhHla/tracks_plus-1.0.6b7.jar"
+hash-format = "sha256"
+hash = "97a4891caf7defc84a0e57e88d3db829ddee4c1966b22ba2e9a02ae548503627"

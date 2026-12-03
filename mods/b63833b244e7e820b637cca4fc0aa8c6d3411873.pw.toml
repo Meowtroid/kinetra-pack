@@ -1,0 +1,8 @@
+name = "KotlinLangForge-2.17.0-k2.4.21-3.0+neoforge"
+filename = "KotlinLangForge-2.17.0-k2.4.21-3.0+neoforge.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/1vrSzlao/versions/fIh9AP9s/KotlinLangForge-2.17.0-k2.4.21-3.0%2Bneoforge.jar"
+hash-format = "sha256"
+hash = "43af7bc17110a049193d7b23c88e2de0567ab626b2211c4fe69e1deb0a8cd4e3"

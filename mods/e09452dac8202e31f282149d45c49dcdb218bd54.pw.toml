@@ -1,0 +1,8 @@
+name = "powergrid-mc1.21.1-0.6.2"
+filename = "powergrid-mc1.21.1-0.6.2.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/eWiBLJ9R/versions/jCkPHjmP/powergrid-mc1.21.1-0.6.2.jar"
+hash-format = "sha256"
+hash = "e40d67a874431925d502af88e85064883c67936cfd689033d7df560cffcf19e7"

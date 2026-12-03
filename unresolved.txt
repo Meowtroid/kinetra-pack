@@ -1,0 +1,11 @@
+aeroworks-1.5.0-fix.jar
+cbc_fuze_sable_fix-1.0.1.jar
+create-stuff-additions1.21.1_v2.1.4b-serverfix.jar
+kinetra_titlescreen-1.0.0.jar
+loconautics-0.1.2BETA.jar
+meowauth-1.0.0.jar
+shaolib-0.1.1.jar
+sophisticatedbackpacks-1.21.1-3.26.21.2249.jar
+sophisticatedcore-1.21.1-1.5.33.2470.jar
+struts-1.3.1-serverfix.jar
+vectorium-1.0.2.jar

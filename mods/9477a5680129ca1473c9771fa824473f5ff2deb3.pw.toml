@@ -1,0 +1,8 @@
+name = "createrenewablenaturalblocks-1.0.0"
+filename = "createrenewablenaturalblocks-1.0.0.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/fUV0uCUK/versions/F9XMNa2H/createrenewablenaturalblocks-1.0.0.jar"
+hash-format = "sha256"
+hash = "4c66b66ae438a2e67072ef723a5f7e098b9bc148b7e33888efb1535d12847744"

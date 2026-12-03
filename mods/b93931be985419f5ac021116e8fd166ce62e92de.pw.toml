@@ -1,0 +1,8 @@
+name = "create-gunsmithing-1.21.1-1.4.9"
+filename = "create-gunsmithing-1.21.1-1.4.9.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/7KCNsGPM/versions/AmBZCjMo/create-gunsmithing-1.21.1-1.4.9.jar"
+hash-format = "sha256"
+hash = "d9e00c7e9cc5dec11455d42dd0f6d78418ce2213c4740ca8bec6b1e0e73adf1d"

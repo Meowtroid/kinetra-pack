@@ -1,0 +1,8 @@
+name = "create_radar-5.0.3-1.21.1"
+filename = "create_radar-5.0.3-1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/BLu2Yqfq/versions/q723aMHO/create_radar-5.0.3-1.21.1.jar"
+hash-format = "sha256"
+hash = "fb493b9a6f4306f27c991d9e521a5f9832d98f9bf8666da03ab201da57514028"

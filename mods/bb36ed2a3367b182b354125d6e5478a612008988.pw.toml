@@ -1,0 +1,8 @@
+name = "DoAnotherBarrelRoll-3.7.4+1.21.1"
+filename = "DoAnotherBarrelRoll-3.7.4+1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/RnDXpaMX/versions/cxVs101S/DoAnotherBarrelRoll-3.7.4%2B1.21.1.jar"
+hash-format = "sha256"
+hash = "b537595491ac3fef3061b935b9a265d681aa95168acabd8ad642b70798d2e3d2"

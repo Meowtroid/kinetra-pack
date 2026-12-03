@@ -1,0 +1,8 @@
+name = "PlayerAnimationLibNeoforge-1.1.6+mc.1.21.1"
+filename = "PlayerAnimationLibNeoforge-1.1.6+mc.1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/ha1mEyJS/versions/yjxtkvnD/PlayerAnimationLibNeoforge-1.1.6%2Bmc.1.21.1.jar"
+hash-format = "sha256"
+hash = "e41ee06000fc95444a482018ec24b3f1e79eb111ca6b8ca119e61ceabf9136c5"

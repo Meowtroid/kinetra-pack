@@ -1,0 +1,8 @@
+name = "rolling-down-in-the-deep-0.2.1+1.21.1-neoforge"
+filename = "rolling-down-in-the-deep-0.2.1+1.21.1-neoforge.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/zQqsEeqy/versions/EAZy6MA3/rolling-down-in-the-deep-0.2.1%2B1.21.1-neoforge.jar"
+hash-format = "sha256"
+hash = "e9567a74ee3b8e7f08d03fbb768b1496b8ef6c5994bdaa6b96c3dfc75f1e06a0"

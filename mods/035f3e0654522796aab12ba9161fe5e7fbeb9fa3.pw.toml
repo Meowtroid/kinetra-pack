@@ -1,0 +1,8 @@
+name = "linearbearingsfix-1.0.3"
+filename = "linearbearingsfix-1.0.3.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/xLxyRluH/versions/MQ6XuOMQ/linearbearingsfix-1.0.3.jar"
+hash-format = "sha256"
+hash = "04afaaaf62951fc4cccfbb4468572fea2a876a6b5e872a6c60545d171fb21976"

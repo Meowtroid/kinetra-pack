@@ -1,0 +1,8 @@
+name = "rocketnautics_addon-1.0.0"
+filename = "rocketnautics_addon-1.0.0.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/gD7M0IgY/versions/48ItKoZ3/rocketnautics_addon-1.0.0.jar"
+hash-format = "sha256"
+hash = "a8a118c69a4455cd7fadbf64a524d93cfbd99bda9a299909f69de9d4b0977c06"

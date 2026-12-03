@@ -1,0 +1,8 @@
+name = "disablecommand-1.0"
+filename = "disablecommand-1.0.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/eVRnZV4A/versions/9PWn5Q1p/disablecommand-1.0.jar"
+hash-format = "sha256"
+hash = "33129ffeb62b4bca980428e6e5dbb56bf0396ea2548fe937a34b24bd8b977ac8"

@@ -1,0 +1,8 @@
+name = "Create Quality of Life-1.21.1-1.6.3-fix1"
+filename = "Create Quality of Life-1.21.1-1.6.3-fix1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/hezpkOYP/versions/S6xZzbRg/Create%20Quality%20of%20Life-1.21.1-1.6.3-fix1.jar"
+hash-format = "sha256"
+hash = "86c7b4d96c89195b744a1006a1cc3ffa8673dd5f8d42c2e9f5b4067b2a43b006"

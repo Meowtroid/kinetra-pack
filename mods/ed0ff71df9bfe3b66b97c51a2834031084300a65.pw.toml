@@ -1,0 +1,8 @@
+name = "create_ultimate_factory-2.2.4-neoforge-1.21.1"
+filename = "create_ultimate_factory-2.2.4-neoforge-1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/N9QToVpw/versions/AEMRNsNS/create_ultimate_factory-2.2.4-neoforge-1.21.1.jar"
+hash-format = "sha256"
+hash = "b95dcdd43c859eaf1825f33b2b4c42226187a1e875d368b0b24ed0be1e0fa1b0"

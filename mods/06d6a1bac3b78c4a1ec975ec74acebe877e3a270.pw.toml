@@ -1,0 +1,8 @@
+name = "cc-cbc-v1.1.1-1.21.1-neoforge"
+filename = "cc-cbc-v1.1.1-1.21.1-neoforge.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/zA9Klldw/versions/naLCoIB4/cc-cbc-v1.1.1-1.21.1-neoforge.jar"
+hash-format = "sha256"
+hash = "0afc7fe10d31c87c0737ad1c3e443c87d3b57aab93a9628fdf51c3ee4053b535"

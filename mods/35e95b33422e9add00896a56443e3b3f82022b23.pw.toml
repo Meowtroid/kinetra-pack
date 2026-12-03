@@ -1,0 +1,8 @@
+name = "shaolib_munitions-0.1.0"
+filename = "shaolib_munitions-0.1.0.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/os0j0wuC/versions/6WpAFpmX/shaolib_munitions-0.1.0.jar"
+hash-format = "sha256"
+hash = "2a044e0f9f983ea424edca40e2800c560c8e6ba7f78a100468f54df30fee0163"

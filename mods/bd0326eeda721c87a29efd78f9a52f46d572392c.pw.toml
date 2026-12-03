@@ -1,0 +1,8 @@
+name = "emi_loot-0.7.9+1.21+neoforge"
+filename = "emi_loot-0.7.9+1.21+neoforge.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/qbbO7Jns/versions/QXkODMCT/emi_loot-0.7.9%2B1.21%2Bneoforge.jar"
+hash-format = "sha256"
+hash = "a89805cdcb2e11734624d7239112643ee6b8f95e6b71b3a720530df6a5c18980"

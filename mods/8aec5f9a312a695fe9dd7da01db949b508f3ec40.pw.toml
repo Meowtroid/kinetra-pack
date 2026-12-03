@@ -1,0 +1,8 @@
+name = "collective-1.21.1-8.72"
+filename = "collective-1.21.1-8.72.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/e0M1UDsY/versions/E1JoWIGl/collective-1.21.1-8.72.jar"
+hash-format = "sha256"
+hash = "894e7a92392d57ff3bd2497301d293178e8521af4fba573dc9fdb1ef23752d88"

@@ -1,0 +1,8 @@
+name = "stickywheels-1.21.1-0.0.3"
+filename = "stickywheels-1.21.1-0.0.3.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/WHj1Nss6/versions/deDogNwF/stickywheels-1.21.1-0.0.3.jar"
+hash-format = "sha256"
+hash = "83f9b5fe1283920f98a6a7791e4ab6e101ebeba17e366aac035346e63e4a975d"

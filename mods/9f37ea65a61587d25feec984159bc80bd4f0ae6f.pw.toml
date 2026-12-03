@@ -1,0 +1,8 @@
+name = "cc_cbc_compact_mount-1.21.1-1.0.0"
+filename = "cc_cbc_compact_mount-1.21.1-1.0.0.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/iFuSMaVW/versions/gpq9v0iU/cc_cbc_compact_mount-1.21.1-1.0.0.jar"
+hash-format = "sha256"
+hash = "612e8ce4d832e12e3df6e8a1b265f88a16e354c649b0ce3236ec3094f875e6ca"

@@ -1,0 +1,8 @@
+name = "gadgets-and-gizmos-bundled-2.0.3"
+filename = "gadgets-and-gizmos-bundled-2.0.3.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/Sza3GgEL/versions/SeokxTA4/gadgets-and-gizmos-bundled-2.0.3.jar"
+hash-format = "sha256"
+hash = "41dac085fc056706dd519ee1f8acee0fb535a15fd36b68bd594fb32f551b0c49"

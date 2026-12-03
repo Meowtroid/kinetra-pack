@@ -1,0 +1,8 @@
+name = "create_aeronautics_transmission_linkage-0.2.9"
+filename = "create_aeronautics_transmission_linkage-0.2.9.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/Y1dq5ioE/versions/WoUjC6d4/create_aeronautics_transmission_linkage-0.2.9.jar"
+hash-format = "sha256"
+hash = "2b1015c61e66e6e9df0e74e819e2797882b9ca246afc431984858fce95752c41"

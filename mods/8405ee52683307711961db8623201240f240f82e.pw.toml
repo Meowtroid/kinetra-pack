@@ -1,0 +1,8 @@
+name = "figura-0.1.6+1.21.1-neoforge-mc"
+filename = "figura-0.1.6+1.21.1-neoforge-mc.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/s9gIPDom/versions/AvgeQoZm/figura-0.1.6%2B1.21.1-neoforge-mc.jar"
+hash-format = "sha256"
+hash = "f379147b52953e8013c27ee5b9d1552618b649f80a0cbe974ed0c6e8de89515c"

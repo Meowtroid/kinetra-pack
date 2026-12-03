@@ -1,0 +1,8 @@
+name = "cc_ar-0.2.1"
+filename = "cc_ar-0.2.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/7iPfxv7R/versions/mOI1gyfx/cc_ar-0.2.1.jar"
+hash-format = "sha256"
+hash = "479a5ebb06ee7be7c0c13279369e373bf628474daf1b7101fb5eb9f95aaa6ec2"

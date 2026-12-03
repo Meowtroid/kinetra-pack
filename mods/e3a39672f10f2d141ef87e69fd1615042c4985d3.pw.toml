@@ -1,0 +1,8 @@
+name = "deployer-0.1.3"
+filename = "deployer-0.1.3.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/OZhUIuou/versions/ltYnbVvP/deployer-0.1.3.jar"
+hash-format = "sha256"
+hash = "e82db4c817e15d818b56c6393695232092264919256819c5f0a66c6260376380"

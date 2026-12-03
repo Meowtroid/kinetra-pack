@@ -1,0 +1,8 @@
+name = "world_dimension_nexus-neoforge-1.21.1-0.11.0"
+filename = "world_dimension_nexus-neoforge-1.21.1-0.11.0.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/nUBOuZRL/versions/EhqiGjAR/world_dimension_nexus-neoforge-1.21.1-0.11.0.jar"
+hash-format = "sha256"
+hash = "8a548e86e1016662b4093b9960a16e9457d3c9d7cb990d686e79974c343eb255"

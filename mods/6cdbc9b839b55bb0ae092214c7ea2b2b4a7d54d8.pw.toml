@@ -1,0 +1,8 @@
+name = "pocket-0.24.1"
+filename = "pocket-0.24.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/KbwNRCY7/versions/IFl5sbrD/pocket-0.24.1.jar"
+hash-format = "sha256"
+hash = "e49610b8c0383ed396fc954ce2ac38d745b7005587a6b43086e7ef1525c9c102"

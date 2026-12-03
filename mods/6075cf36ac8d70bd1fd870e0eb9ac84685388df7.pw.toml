@@ -1,0 +1,8 @@
+name = "open-parties-and-claims-neoforge-1.21.1-0.33.0"
+filename = "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/gF3BGWvG/versions/yWmXD7GW/open-parties-and-claims-neoforge-1.21.1-0.33.0.jar"
+hash-format = "sha256"
+hash = "77eadbbb7cbd7298d9a99070ebde552b765dd91bdad5054c9f845a17d2931765"

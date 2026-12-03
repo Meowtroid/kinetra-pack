@@ -1,0 +1,8 @@
+name = "AdvancedPeripherals-1.21.1-0.8.2a"
+filename = "AdvancedPeripherals-1.21.1-0.8.2a.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/SOw6jD6x/versions/fxjzpAbL/AdvancedPeripherals-1.21.1-0.8.2a.jar"
+hash-format = "sha256"
+hash = "1bf3e11a1aea4cb4ab024d2fd43261d02565c304a705c6a379e7ebfa4c2d277e"

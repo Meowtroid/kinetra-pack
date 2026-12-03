@@ -1,0 +1,8 @@
+name = "directgpu-1.0.25-neoforge-1.21.1"
+filename = "directgpu-1.0.25-neoforge-1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/y2LA8uQE/versions/CFRJ0qJr/directgpu-1.0.25-neoforge-1.21.1.jar"
+hash-format = "sha256"
+hash = "e8fc0f284058a6813ce7b39f43a3b97137da0017e479c60a12039797f8ac5ed7"

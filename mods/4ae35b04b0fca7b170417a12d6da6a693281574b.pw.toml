@@ -1,0 +1,8 @@
+name = "Pehkui-3.8.3+1.21-neoforge"
+filename = "Pehkui-3.8.3+1.21-neoforge.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/t5W7Jfwy/versions/nKHizsl6/Pehkui-3.8.3%2B1.21-neoforge.jar"
+hash-format = "sha256"
+hash = "50aab835b0f98dedf33383483b021789c2991786f02b00e6d1b7152dc43570ec"

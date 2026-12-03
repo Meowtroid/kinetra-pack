@@ -1,0 +1,8 @@
+name = "colorful_catalysts-2.2.0"
+filename = "colorful_catalysts-2.2.0.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/3ADr1McV/versions/zzwouLn5/colorful_catalysts-2.2.0.jar"
+hash-format = "sha256"
+hash = "bb445762d746d1caa41ecebfb779865703bfef3816110a8ddc87a2861c1978df"

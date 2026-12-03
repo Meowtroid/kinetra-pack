@@ -1,0 +1,8 @@
+name = "railways-0.3.0-beta.2+neoforge-mc1.21.1"
+filename = "railways-0.3.0-beta.2+neoforge-mc1.21.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/L3Jv0QZI/versions/czVeSmZo/railways-0.3.0-beta.2%2Bneoforge-mc1.21.1.jar"
+hash-format = "sha256"
+hash = "64b74ddad661deae1cfe7e8334cfa3d39bb8ef7b761f83595ba0476c4a9bb1d5"

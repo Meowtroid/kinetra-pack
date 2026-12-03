@@ -1,0 +1,8 @@
+name = "cinematic_respawn-1.21.1-neoforge-1.4.3"
+filename = "cinematic_respawn-1.21.1-neoforge-1.4.3.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/CFJWaa89/versions/zEiXMbmI/cinematic_respawn-1.21.1-neoforge-1.4.3.jar"
+hash-format = "sha256"
+hash = "ea0cff0daf3949899020fd795fadf31a992696b33d20ee067773fab5f87b1b2d"
