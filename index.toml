@@ -754,3 +754,8 @@ metafile = true
 file = "mods/fe270c9f6e0a8142cf316944087f5109cef08bbb.pw.toml"
 hash = "4f02bbf100e42ed8a4fdf4ac7f856f40f5e68d48617c061aa79acade320c0923"
 metafile = true
+
+[[files]]
+file = "automodpack/.private/automodpack-known-hosts.json"
+hash = "1fb7209eb6e0ef106deab68db50e288beca438540bdee23e58aec85e5db78dd3"
+preserve = true

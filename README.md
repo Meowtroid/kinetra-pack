@@ -22,3 +22,9 @@ Packwiz downloads the committed versions, verifies their hashes, and updates
 the managed files before the game starts. It keeps unmanaged local mods.
 Other launchers need an equivalent pre-launch hook or a user-run installer.
 Downloading or importing an archive alone does not install such a hook.
+
+The [Modrinth Starter with verified server pin](https://github.com/Meowtroid/kinetra-pack/releases/tag/starter-2026-12-03-pinned)
+includes AutoModpack and the public certificate fingerprint for
+`kinetralabs.mine.gg`. Use that hostname to get the optional download prompt
+without manually entering the fingerprint. This starter still requires
+the local mods listed above.
