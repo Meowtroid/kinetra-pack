@@ -10,10 +10,6 @@ local streams = {
   { name = "Indie Pop Rocks", url = "https://ice1.somafm.com/indiepop-128-mp3", vocal = true },
   { name = "Chillits", url = "https://ice1.somafm.com/chillits-128-mp3", vocal = false },
 }
-local backgroundStreams = {
-  { name = "Chill background", url = "https://ice1.somafm.com/chillits-128-mp3" },
-  { name = "Lush background", url = "https://ice1.somafm.com/lush-128-mp3" },
-}
 
 local function speakers()
   local found = {}
@@ -30,20 +26,12 @@ end
 
 local allSpeakers = speakers()
 local animatronic = peripheral.find("animatronic")
-local front, background = {}, {}
-for _, item in ipairs(allSpeakers) do
-  local name = string.lower(item.name or "")
-  if name:find("back") or name:find("rear") or name:find("corner") then
-    background[#background + 1] = item
-  else
-    front[#front + 1] = item
-  end
-end
-if #front == 0 then front = allSpeakers end
+local front = allSpeakers
 math.randomseed(os.epoch("utc"))
 local last = 0
 local singing = false
 local phraseUntil = 0
+local danceStyle = 1
 
 local function danceStep(t)
   if not animatronic or not singing then return end
@@ -61,15 +49,38 @@ local function danceStep(t)
       return
     end
   end
-  local tempo = 1.6 + math.random() * 1.1
+  if math.random() < 0.035 then danceStyle = math.random(1, 5) end
+  local tempo = 1.4 + math.random() * 1.5
   local beat = math.sin(t * math.pi * tempo)
-  local sway = math.sin(t * math.pi * tempo * 0.5) * (7 + math.random() * 7)
+  local sway = math.sin(t * math.pi * tempo * 0.5) * (8 + math.random() * 10)
   pcall(animatronic.setTransition, "linear")
   pcall(animatronic.setFace, "happy")
-  pcall(animatronic.setHeadRot, beat * 8, sway, 0)
-  pcall(animatronic.setBodyRot, 0, sway * 0.35, beat * 4)
-  pcall(animatronic.setLeftArmRot, -18 + beat * 26, 0, -10 + sway)
-  pcall(animatronic.setRightArmRot, 18 - beat * 26, 0, 10 - sway)
+  if danceStyle == 1 then
+    pcall(animatronic.setHeadRot, beat * 14, sway, 0)
+    pcall(animatronic.setBodyRot, 0, sway * 0.45, beat * 8)
+    pcall(animatronic.setLeftArmRot, -25 + beat * 42, 0, -15 + sway)
+    pcall(animatronic.setRightArmRot, 25 - beat * 42, 0, 15 - sway)
+  elseif danceStyle == 2 then
+    pcall(animatronic.setHeadRot, sway * 0.6, beat * 12, beat * 4)
+    pcall(animatronic.setBodyRot, beat * 10, 0, sway * 0.3)
+    pcall(animatronic.setLeftArmRot, beat * 55, -12, 20)
+    pcall(animatronic.setRightArmRot, -beat * 55, 12, -20)
+  elseif danceStyle == 3 then
+    pcall(animatronic.setHeadRot, beat * 18, 0, sway * 0.5)
+    pcall(animatronic.setBodyRot, 0, beat * 18, 0)
+    pcall(animatronic.setLeftArmRot, -40 + math.abs(beat) * 70, 0, -20)
+    pcall(animatronic.setRightArmRot, 40 - math.abs(beat) * 70, 0, 20)
+  elseif danceStyle == 4 then
+    pcall(animatronic.setHeadRot, beat * 8, sway * 1.2, 0)
+    pcall(animatronic.setBodyRot, beat * 14, sway * 0.4, beat * 5)
+    pcall(animatronic.setLeftArmRot, -60 + beat * 20, 0, sway)
+    pcall(animatronic.setRightArmRot, 20 + beat * 60, 0, -sway)
+  else
+    pcall(animatronic.setHeadRot, beat * 22, beat * 16, 0)
+    pcall(animatronic.setBodyRot, 0, beat * 24, 0)
+    pcall(animatronic.setLeftArmRot, beat * 75, 0, beat * 25)
+    pcall(animatronic.setRightArmRot, -beat * 75, 0, -beat * 25)
+  end
   pcall(animatronic.push)
 end
 
@@ -103,7 +114,7 @@ local function detectVocals(stream)
   return true -- vocal-labelled station; phrase gating adds natural pauses
 end
 
-print("Kinetra surround music online - front/voice/instruments: " .. #front .. ", background corners: " .. #background)
+print("Kinetra music online - one clean stream on " .. #front .. " speakers")
 if animatronic then print("Animatronic singer connected") end
 while true do
   local index
@@ -111,11 +122,9 @@ while true do
   last = index
   local stream = streams[index]
   print("Playing: " .. stream.name)
-  local bg = backgroundStreams[math.random(#backgroundStreams)]
   singing = detectVocals(stream)
   phraseUntil = 0
   local ok = playOn(front, stream, 1.0)
-  if #background > 0 then ok = playOn(background, bg, 0.35) and ok end
   if not ok then
     print("Stream failed; trying another...")
     sleep(3)
