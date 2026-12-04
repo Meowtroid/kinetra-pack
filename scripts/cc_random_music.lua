@@ -37,6 +37,7 @@ local phraseUntil = 0
 local danceStyle = 1
 local styleUntil = 0
 local beatRate = 1.8
+local requestedIndex = nil
 
 local function danceStep(t)
   if not animatronic or not singing then return end
@@ -156,12 +157,15 @@ end
 
 print("Kinetra music online - one clean stream on " .. #front .. " speakers")
 if animatronic then print("Animatronic singer connected") end
+print("Controls: N = next, P = previous, R = random")
 while true do
-  local index
-  repeat index = math.random(#streams) until #streams == 1 or index ~= last
+  local index = requestedIndex
+  requestedIndex = nil
+  if not index then repeat index = math.random(#streams) until #streams == 1 or index ~= last end
   last = index
   local stream = streams[index]
-  print("Playing: " .. stream.name)
+  local nextIndex = index % #streams + 1
+  print("Playing: " .. stream.name .. " | Next: " .. streams[nextIndex].name)
   singing = detectVocals(stream)
   phraseUntil = 0
   beatRate = 1.55 + math.random() * 0.55
@@ -170,10 +174,28 @@ while true do
     print("Stream failed; trying another...")
     sleep(3)
   else
-    -- Keep the singer moving while the stream plays.
-    for tick = 1, 600 do
-      danceStep(tick / 2)
-      sleep(0.5)
+    -- Keep dancing while accepting live keyboard song controls.
+    local function danceLoop()
+      for tick = 1, 600 do danceStep(tick / 2); sleep(0.5) end
     end
+    local function controlLoop()
+      while true do
+        local _, key = os.pullEvent("key")
+        if key == keys.n then
+          requestedIndex = index % #streams + 1
+          print("Next: " .. streams[requestedIndex].name)
+          return
+        elseif key == keys.p then
+          requestedIndex = (index - 2) % #streams + 1
+          print("Previous: " .. streams[requestedIndex].name)
+          return
+        elseif key == keys.r then
+          repeat requestedIndex = math.random(#streams) until #streams == 1 or requestedIndex ~= index
+          print("Random: " .. streams[requestedIndex].name)
+          return
+        end
+      end
+    end
+    parallel.waitForAny(danceLoop, controlLoop)
   end
 end
