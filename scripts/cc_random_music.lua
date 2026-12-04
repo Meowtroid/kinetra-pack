@@ -12,6 +12,11 @@ local streams = {
   -- These two endpoints answer on plain port 80; CC:Tweaked blocks the old 8043/8000 URLs.
   { name = "Radio Russia (verified)", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
   { name = "Mayak Russian Classics (verified)", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
+  { name = "Russian Radio fallback", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
+  { name = "Russian Mayak fallback", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
+  { name = "Secret Agent", url = "https://ice1.somafm.com/secretagent-128-mp3", vocal = true },
+  { name = "DEF CON Radio", url = "https://ice1.somafm.com/defcon-128-mp3", vocal = false },
+  { name = "Metal Detector", url = "https://ice1.somafm.com/metal-128-mp3", vocal = true },
 }
 
 local function speakers()
@@ -141,6 +146,21 @@ local function playOn(group, stream, volume)
   return true
 end
 
+local function playWithFallback(stream, volume)
+  local candidates = { stream }
+  for _, other in ipairs(streams) do
+    if other ~= stream and (#candidates < 5) then candidates[#candidates + 1] = other end
+  end
+  for _, candidate in ipairs(candidates) do
+    if playOn(front, candidate, volume) then
+      print("Source: " .. candidate.name)
+      return true
+    end
+    print("Unavailable: " .. candidate.name)
+  end
+  return false
+end
+
 local function detectVocals(stream)
   if not stream.vocal then return false end
   local device = front[1] and front[1].device
@@ -169,7 +189,7 @@ while true do
   singing = detectVocals(stream)
   phraseUntil = 0
   beatRate = 1.55 + math.random() * 0.55
-  local ok = playOn(front, stream, 1.0)
+  local ok = playWithFallback(stream, 1.0)
   if not ok then
     print("Stream failed; trying another...")
     sleep(3)
