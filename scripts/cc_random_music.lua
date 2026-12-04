@@ -9,6 +9,9 @@ local streams = {
   { name = "Lush", url = "https://ice1.somafm.com/lush-128-mp3", vocal = true },
   { name = "Indie Pop Rocks", url = "https://ice1.somafm.com/indiepop-128-mp3", vocal = true },
   { name = "Chillits", url = "https://ice1.somafm.com/chillits-128-mp3", vocal = false },
+  { name = "Russian Radio Record", url = "https://radiorecord.hostingradio.ru/rr_main128.mp3", vocal = true },
+  { name = "Russian Retro", url = "http://retroserver.streamr.ru:8043/retro", vocal = true },
+  { name = "Russian Hits", url = "https://listen7.myradio24.com/8893", vocal = true },
 }
 
 local function speakers()
@@ -117,6 +120,17 @@ local function danceStep(t)
 end
 
 local function playOn(group, stream, volume)
+  -- HQ Speakers synchronizes the entire attached speaker group in one packet.
+  local leader = group[1] and group[1].device
+  if leader and leader.speakerPlayAll then
+    if leader.speakerVolumeAll then pcall(leader.speakerVolumeAll, volume) end
+    local ok, result = pcall(leader.speakerPlayAll, stream.url)
+    if ok and result ~= false then
+      if leader.setLoopingAll then pcall(leader.setLoopingAll, true) end
+      return true
+    end
+    print("Synchronized speaker call failed; using individual fallback: " .. tostring(result))
+  end
   for _, speaker in ipairs(group) do
     local device = speaker.device
     pcall(device.speakerStop)
