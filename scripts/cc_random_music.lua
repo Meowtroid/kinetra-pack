@@ -22,7 +22,7 @@ local streams = {
 local extras = {
   { name = "Extra: Matushka Russian Folk", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
   { name = "Extra: Malinka Kalinka Russian Folk", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
-  { name = "Extra: Semla Funk", url = "https://ice1.somafm.com/illstreet-128-mp3", vocal = true },
+  { name = "Extra: Semla Funk", url = "https://ice1.somafm.com/groovesalad-128-mp3", vocal = true },
   { name = "Extra: Kazakhstan Lux FM", url = "https://icecast.luxfm.kz/luxfm", vocal = true },
   { name = "Extra: Kazakhstan Radio Bulbul", url = "https://radiobulbul.stream.laut.fm/radiobulbul", vocal = true },
   { name = "Extra: Kazakhstan Classic", url = "https://radio-streams.kaztrk.kz/classic/classic/icecast.audio", vocal = false },
@@ -160,7 +160,7 @@ end
 local function playWithFallback(stream, volume)
   local candidates = { stream }
   for _, other in ipairs(streams) do
-    if other ~= stream and (#candidates < 5) then candidates[#candidates + 1] = other end
+    if other ~= stream then candidates[#candidates + 1] = other end
   end
   for _, candidate in ipairs(candidates) do
     if playOn(front, candidate, volume) then
@@ -187,6 +187,7 @@ local function detectVocals(stream)
 end
 
 print("Kinetra music online - one clean stream on " .. #front .. " speakers")
+print("Loaded " .. #extras .. " extras (Russian folk, Semla funk, Kazakhstan)")
 if animatronic then print("Animatronic singer connected") end
 print("Controls: N = next, P = previous, R = random")
 while true do
