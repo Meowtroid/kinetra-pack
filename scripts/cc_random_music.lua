@@ -5,10 +5,10 @@
 -- sends it to both speakers, and retries with another stream if it ends.
 
 local streams = {
-  { name = "Groove Salad", url = "https://ice1.somafm.com/groovesalad-128-mp3" },
-  { name = "Lush", url = "https://ice1.somafm.com/lush-128-mp3" },
-  { name = "Indie Pop Rocks", url = "https://ice1.somafm.com/indiepop-128-mp3" },
-  { name = "Chillits", url = "https://ice1.somafm.com/chillits-128-mp3" },
+  { name = "Groove Salad", url = "https://ice1.somafm.com/groovesalad-128-mp3", vocal = true },
+  { name = "Lush", url = "https://ice1.somafm.com/lush-128-mp3", vocal = true },
+  { name = "Indie Pop Rocks", url = "https://ice1.somafm.com/indiepop-128-mp3", vocal = true },
+  { name = "Chillits", url = "https://ice1.somafm.com/chillits-128-mp3", vocal = false },
 }
 local backgroundStreams = {
   { name = "Chill background", url = "https://ice1.somafm.com/chillits-128-mp3" },
@@ -42,11 +42,28 @@ end
 if #front == 0 then front = allSpeakers end
 math.randomseed(os.epoch("utc"))
 local last = 0
+local singing = false
+local phraseUntil = 0
 
 local function danceStep(t)
-  if not animatronic then return end
-  local beat = math.sin(t * math.pi * 2)
-  local sway = math.sin(t * math.pi) * 8
+  if not animatronic or not singing then return end
+  local now = os.epoch("utc") / 1000
+  if now > phraseUntil then
+    -- Phrase-shaped pauses make movement feel less robotic.
+    singing = math.random() > 0.22
+    phraseUntil = now + math.random(2, 6)
+    if not singing then
+      pcall(animatronic.setFace, "normal")
+      pcall(animatronic.setHeadRot, 0, 0, 0)
+      pcall(animatronic.setLeftArmRot, 0, 0, 0)
+      pcall(animatronic.setRightArmRot, 0, 0, 0)
+      pcall(animatronic.push)
+      return
+    end
+  end
+  local tempo = 1.6 + math.random() * 1.1
+  local beat = math.sin(t * math.pi * tempo)
+  local sway = math.sin(t * math.pi * tempo * 0.5) * (7 + math.random() * 7)
   pcall(animatronic.setTransition, "linear")
   pcall(animatronic.setFace, "happy")
   pcall(animatronic.setHeadRot, beat * 8, sway, 0)
@@ -72,6 +89,20 @@ local function playOn(group, stream, volume)
   return true
 end
 
+local function detectVocals(stream)
+  if not stream.vocal then return false end
+  local device = front[1] and front[1].device
+  if device and device.getStreamTitle then
+    local ok, title = pcall(device.getStreamTitle)
+    if ok and type(title) == "string" and title ~= "" then
+      local lower = string.lower(title)
+      if lower:find("instrumental") or lower:find("ambient") then return false end
+      if lower:find("vocal") or lower:find("voice") or lower:find("singer") then return true end
+    end
+  end
+  return true -- vocal-labelled station; phrase gating adds natural pauses
+end
+
 print("Kinetra surround music online - front/voice/instruments: " .. #front .. ", background corners: " .. #background)
 if animatronic then print("Animatronic singer connected") end
 while true do
@@ -81,6 +112,8 @@ while true do
   local stream = streams[index]
   print("Playing: " .. stream.name)
   local bg = backgroundStreams[math.random(#backgroundStreams)]
+  singing = detectVocals(stream)
+  phraseUntil = 0
   local ok = playOn(front, stream, 1.0)
   if #background > 0 then ok = playOn(background, bg, 0.35) and ok end
   if not ok then
