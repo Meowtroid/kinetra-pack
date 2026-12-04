@@ -6,7 +6,6 @@
 
 local streams = {
   { name = "Groove Salad", url = "https://ice1.somafm.com/groovesalad-128-mp3" },
-  { name = "Drone Zone", url = "https://ice1.somafm.com/dronezone-128-mp3" },
   { name = "Lush", url = "https://ice1.somafm.com/lush-128-mp3" },
   { name = "Indie Pop Rocks", url = "https://ice1.somafm.com/indiepop-128-mp3" },
   { name = "Chillits", url = "https://ice1.somafm.com/chillits-128-mp3" },
