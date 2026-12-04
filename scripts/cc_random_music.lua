@@ -17,15 +17,15 @@ local streams = {
   { name = "Metal Detector", url = "https://ice1.somafm.com/metal-128-mp3", vocal = true },
 }
 
--- Extras are kept separate from the regular channels but rotate exactly like them.
--- They are themed live-radio sources; a live station cannot guarantee one exact song.
+-- Additional language stations are kept separate from the core channels, but rotate exactly like them.
 local extras = {
-  { name = "Extra: Matushka Russian Folk", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
-  { name = "Extra: Malinka Kalinka Russian Folk", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
-  { name = "Extra: Semla Funk", url = "https://ice1.somafm.com/groovesalad-128-mp3", vocal = true },
-  { name = "Extra: Kazakhstan Lux FM", url = "https://icecast.luxfm.kz/luxfm", vocal = true },
-  { name = "Extra: Kazakhstan Radio Bulbul", url = "https://radiobulbul.stream.laut.fm/radiobulbul", vocal = true },
-  { name = "Extra: Kazakhstan Classic", url = "https://radio-streams.kaztrk.kz/classic/classic/icecast.audio", vocal = false },
+  { name = "German Radio", url = "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3", vocal = true },
+  { name = "German Pop Radio", url = "http://1a-deutschpop.radionetz.de/1a-deutschpop.mp3", vocal = true },
+  { name = "Russian Radio", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
+  { name = "Russian Classics", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
+  { name = "Kazakh Radio", url = "https://icecast.luxfm.kz/luxfm", vocal = true },
+  { name = "Kazakh Folk Radio", url = "https://radiobulbul.stream.laut.fm/radiobulbul", vocal = true },
+  { name = "English Chill Radio", url = "https://ice1.somafm.com/groovesalad-128-mp3", vocal = false },
 }
 
 for _, extra in ipairs(extras) do streams[#streams + 1] = extra end
@@ -187,7 +187,7 @@ local function detectVocals(stream)
 end
 
 print("Kinetra music online - one clean stream on " .. #front .. " speakers")
-print("Loaded " .. #extras .. " extras (Russian folk, Semla funk, Kazakhstan)")
+print("Loaded " .. #extras .. " additional language radio sources")
 if animatronic then print("Animatronic singer connected") end
 print("Controls: N = next, P = previous, R = random")
 while true do
