@@ -1,6 +1,6 @@
 -- Kinetra Labs CC:HQ Speakers music player
 -- Put this file on a ComputerCraft computer as startup.lua.
--- Attach two Speaker peripherals to the computer (any sides/cables work).
+-- Attach two or more Speaker peripherals (any sides/cables work).
 -- The streams are public radio streams; the script picks one at random,
 -- sends it to both speakers, and retries with another stream if it ends.
 
@@ -19,17 +19,17 @@ local function speakers()
     end
   end
   if #found < 2 then
-    error("Connect two CC: Tweaked speaker peripherals first.")
+    error("Connect at least two CC: Tweaked speaker peripherals first.")
   end
-  return found[1], found[2]
+  return found
 end
 
-local left, right = speakers()
+local speakers = speakers()
 math.randomseed(os.epoch("utc"))
 local last = 0
 
 local function play(stream)
-  for _, speaker in ipairs({ left, right }) do
+  for _, speaker in ipairs(speakers) do
     pcall(speaker.speakerStop)
     -- This HQ Speakers build accepts only the URL as speakerPlay's argument.
     if speaker.speakerVolume then pcall(speaker.speakerVolume, 1.0) end
@@ -43,7 +43,7 @@ local function play(stream)
   return true
 end
 
-print("Kinetra music player online - two speakers")
+print("Kinetra surround music online - " .. #speakers .. " speakers")
 while true do
   local index
   repeat index = math.random(#streams) until #streams == 1 or index ~= last
