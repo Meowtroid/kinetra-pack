@@ -9,9 +9,8 @@ local streams = {
   { name = "Lush", url = "https://ice1.somafm.com/lush-128-mp3", vocal = true },
   { name = "Indie Pop Rocks", url = "https://ice1.somafm.com/indiepop-128-mp3", vocal = true },
   { name = "Chillits", url = "https://ice1.somafm.com/chillits-128-mp3", vocal = false },
-  { name = "Russian Radio Record", url = "https://radiorecord.hostingradio.ru/rr_main128.mp3", vocal = true },
-  { name = "Russian Retro", url = "http://retroserver.streamr.ru:8043/retro", vocal = true },
-  { name = "Russian Hits", url = "https://listen7.myradio24.com/8893", vocal = true },
+  { name = "Radio Russia", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
+  { name = "Russian Classics", url = "https://icecast-vgtrk.cdnvideo.ru/vestifm_mp3_192kbps", vocal = true },
 }
 
 local function speakers()
