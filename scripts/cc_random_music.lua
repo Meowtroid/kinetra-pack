@@ -36,32 +36,26 @@ local singing = false
 local phraseUntil = 0
 local danceStyle = 1
 local styleUntil = 0
+local beatRate = 1.8
 
 local function danceStep(t)
   if not animatronic or not singing then return end
   local now = os.epoch("utc") / 1000
   if now > phraseUntil then
-    -- Phrase-shaped pauses make movement feel less robotic.
-    singing = math.random() > 0.22
+    -- Change choreography at phrase boundaries, but never permanently stop.
+    singing = singing
     phraseUntil = now + math.random(2, 6)
     danceStyle = math.random(1, 9)
     styleUntil = now + math.random(4, 12)
-    if not singing then
-      pcall(animatronic.setFace, "normal")
-      pcall(animatronic.setHeadRot, 0, 0, 0)
-      pcall(animatronic.setLeftArmRot, 0, 0, 0)
-      pcall(animatronic.setRightArmRot, 0, 0, 0)
-      pcall(animatronic.push)
-      return
-    end
   end
   if now > styleUntil then
     danceStyle = math.random(1, 9)
     styleUntil = now + math.random(4, 12)
   end
-  local tempo = 1.4 + math.random() * 1.5
-  local beat = math.sin(t * math.pi * tempo)
-  local sway = math.sin(t * math.pi * tempo * 0.5) * (8 + math.random() * 10)
+  -- Keep one stable tempo for the whole track so movement locks to the beat.
+  local beat = math.sin(t * math.pi * beatRate)
+  local halfBeat = math.sin(t * math.pi * beatRate * 0.5)
+  local sway = halfBeat * 12
   pcall(animatronic.setTransition, "linear")
   pcall(animatronic.setFace, "happy")
   if danceStyle == 1 then
@@ -170,6 +164,7 @@ while true do
   print("Playing: " .. stream.name)
   singing = detectVocals(stream)
   phraseUntil = 0
+  beatRate = 1.55 + math.random() * 0.55
   local ok = playOn(front, stream, 1.0)
   if not ok then
     print("Stream failed; trying another...")
