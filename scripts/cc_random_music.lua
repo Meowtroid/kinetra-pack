@@ -12,12 +12,23 @@ local streams = {
   -- These two endpoints answer on plain port 80; CC:Tweaked blocks the old 8043/8000 URLs.
   { name = "Radio Russia (verified)", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
   { name = "Mayak Russian Classics (verified)", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
-  { name = "Russian Radio fallback", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
-  { name = "Russian Mayak fallback", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
   { name = "Secret Agent", url = "https://ice1.somafm.com/secretagent-128-mp3", vocal = true },
   { name = "DEF CON Radio", url = "https://ice1.somafm.com/defcon-128-mp3", vocal = false },
   { name = "Metal Detector", url = "https://ice1.somafm.com/metal-128-mp3", vocal = true },
 }
+
+-- Extras are kept separate from the regular channels but rotate exactly like them.
+-- They are themed live-radio sources; a live station cannot guarantee one exact song.
+local extras = {
+  { name = "Extra: Matushka Russian Folk", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
+  { name = "Extra: Malinka Kalinka Russian Folk", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
+  { name = "Extra: Semla Funk", url = "https://ice1.somafm.com/illstreet-128-mp3", vocal = true },
+  { name = "Extra: Kazakhstan Lux FM", url = "https://icecast.luxfm.kz/luxfm", vocal = true },
+  { name = "Extra: Kazakhstan Radio Bulbul", url = "https://radiobulbul.stream.laut.fm/radiobulbul", vocal = true },
+  { name = "Extra: Kazakhstan Classic", url = "https://radio-streams.kaztrk.kz/classic/classic/icecast.audio", vocal = false },
+}
+
+for _, extra in ipairs(extras) do streams[#streams + 1] = extra end
 
 local function speakers()
   local found = {}
