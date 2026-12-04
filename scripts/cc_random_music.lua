@@ -29,6 +29,7 @@ local function speakers()
 end
 
 local allSpeakers = speakers()
+local animatronic = peripheral.find("animatronic")
 local front, background = {}, {}
 for _, item in ipairs(allSpeakers) do
   local name = string.lower(item.name or "")
@@ -41,6 +42,19 @@ end
 if #front == 0 then front = allSpeakers end
 math.randomseed(os.epoch("utc"))
 local last = 0
+
+local function danceStep(t)
+  if not animatronic then return end
+  local beat = math.sin(t * math.pi * 2)
+  local sway = math.sin(t * math.pi) * 8
+  pcall(animatronic.setTransition, "linear")
+  pcall(animatronic.setFace, "happy")
+  pcall(animatronic.setHeadRot, beat * 8, sway, 0)
+  pcall(animatronic.setBodyRot, 0, sway * 0.35, beat * 4)
+  pcall(animatronic.setLeftArmRot, -18 + beat * 26, 0, -10 + sway)
+  pcall(animatronic.setRightArmRot, 18 - beat * 26, 0, 10 - sway)
+  pcall(animatronic.push)
+end
 
 local function playOn(group, stream, volume)
   for _, speaker in ipairs(group) do
@@ -59,6 +73,7 @@ local function playOn(group, stream, volume)
 end
 
 print("Kinetra surround music online - front/voice/instruments: " .. #front .. ", background corners: " .. #background)
+if animatronic then print("Animatronic singer connected") end
 while true do
   local index
   repeat index = math.random(#streams) until #streams == 1 or index ~= last
@@ -72,7 +87,10 @@ while true do
     print("Stream failed; trying another...")
     sleep(3)
   else
-    -- A stream normally runs forever. This fallback handles disconnects.
-    sleep(300)
+    -- Keep the singer moving while the stream plays.
+    for tick = 1, 600 do
+      danceStep(tick / 2)
+      sleep(0.5)
+    end
   end
 end
