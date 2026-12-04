@@ -1,6 +1,16 @@
 hash-format = "sha256"
 
 [[files]]
+file = "mods/fd84b5db8363cc65e3efb490dea36b24dea12218.pw.toml"
+hash = "5d1b2bc5cb77f538b445867ef2283db374cb85c38dc2919d7246b59daf6d8c4d"
+metafile = true
+
+[[files]]
+file = "mods/1e3e37a2cf2e87651cabd6b149575c14f54b1d7c.pw.toml"
+hash = "c90b7365ac55433b8ead4991d5aaa5e2e0c2482b414757448baadebd80a61b5b"
+metafile = true
+
+[[files]]
 file = "mods/94bf731db54b6ca717b1269d2e6a3ff9c17713df.pw.toml"
 hash = "cfe8017e7149ec00a5dfba9dfc9603c182d902b044381347139ca072498a835f"
 metafile = true
@@ -758,4 +768,9 @@ metafile = true
 [[files]]
 file = "automodpack/.private/automodpack-known-hosts.json"
 hash = "1fb7209eb6e0ef106deab68db50e288beca438540bdee23e58aec85e5db78dd3"
+preserve = true
+
+[[files]]
+file = "automodpack/automodpack-client.json"
+hash = "da77d1d23c93a3284969ca5e887805df69dba459726a1e9a652fe82266b437a7"
 preserve = true

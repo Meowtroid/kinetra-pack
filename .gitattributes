@@ -1,0 +1,3 @@
+*.toml -text
+*.json -text
+*.jar binary

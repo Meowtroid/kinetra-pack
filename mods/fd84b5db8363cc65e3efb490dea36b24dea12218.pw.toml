@@ -1,0 +1,8 @@
+name = "automodpack-mc1.21.1-neoforge-4.0.7"
+filename = "automodpack-mc1.21.1-neoforge-4.0.7.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/Meowtroid/kinetra-pack/main/bootstrap/automodpack-mc1.21.1-neoforge-4.0.7.jar"
+hash-format = "sha256"
+hash = "6acdbaea08d9af7f0a3bf434b66fd4d7c899ed09d6e3e863cee455764b3a3d7b"

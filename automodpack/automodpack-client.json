@@ -1,0 +1,17 @@
+{
+  "DO_NOT_CHANGE_IT": 2,
+  "selectedModpack": "Kinetra Labs",
+  "installedModpacks": {
+    "Kinetra Labs": {
+      "hostAddress": "kinetralabs.mine.gg:10022",
+      "serverAddress": "kinetralabs.mine.gg:25565",
+      "requiresMagic": true
+    }
+  },
+  "updateSelectedModpackOnLaunch": true,
+  "selfUpdater": false,
+  "syncAutoModpackVersion": true,
+  "syncLoaderVersion": true,
+  "playMusic": false,
+  "allowRemoteNonModpackDeletions": true
+}

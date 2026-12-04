@@ -1,0 +1,8 @@
+name = "solarpunk-2.2.1-1.21.1"
+filename = "solarpunk-2.2.1-1.21.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/kAynBp83/versions/k7N5qFQi/solarpunk-2.2.1-1.21.1.jar"
+hash-format = "sha256"
+hash = "436ded12703f1eafd55b212183aa30c6fe53332e954c9e349554ee4d1f50cfd0"

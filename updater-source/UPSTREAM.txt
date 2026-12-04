@@ -1,0 +1,4 @@
+AutoModpack 4.0.7, LGPL-3.0-or-later
+https://github.com/Skidamek/AutoModpack
+Original JAR SHA256 c76ac8e4c754ba39d1baee3a8ac146be9bfddfad58fa10cc48527d4accd47ce7
+Changes are limited to the two custom-JAR confirmation gates for the verified Kinetra host. Hash and TLS validation remain unchanged.
