@@ -32,6 +32,7 @@ local last = 0
 local singing = false
 local phraseUntil = 0
 local danceStyle = 1
+local styleUntil = 0
 
 local function danceStep(t)
   if not animatronic or not singing then return end
@@ -40,6 +41,8 @@ local function danceStep(t)
     -- Phrase-shaped pauses make movement feel less robotic.
     singing = math.random() > 0.22
     phraseUntil = now + math.random(2, 6)
+    danceStyle = math.random(1, 9)
+    styleUntil = now + math.random(4, 12)
     if not singing then
       pcall(animatronic.setFace, "normal")
       pcall(animatronic.setHeadRot, 0, 0, 0)
@@ -49,7 +52,10 @@ local function danceStep(t)
       return
     end
   end
-  if math.random() < 0.035 then danceStyle = math.random(1, 5) end
+  if now > styleUntil then
+    danceStyle = math.random(1, 9)
+    styleUntil = now + math.random(4, 12)
+  end
   local tempo = 1.4 + math.random() * 1.5
   local beat = math.sin(t * math.pi * tempo)
   local sway = math.sin(t * math.pi * tempo * 0.5) * (8 + math.random() * 10)
@@ -75,11 +81,37 @@ local function danceStep(t)
     pcall(animatronic.setBodyRot, beat * 14, sway * 0.4, beat * 5)
     pcall(animatronic.setLeftArmRot, -60 + beat * 20, 0, sway)
     pcall(animatronic.setRightArmRot, 20 + beat * 60, 0, -sway)
-  else
+  elseif danceStyle == 5 then
     pcall(animatronic.setHeadRot, beat * 22, beat * 16, 0)
     pcall(animatronic.setBodyRot, 0, beat * 24, 0)
     pcall(animatronic.setLeftArmRot, beat * 75, 0, beat * 25)
     pcall(animatronic.setRightArmRot, -beat * 75, 0, -beat * 25)
+  elseif danceStyle == 6 then
+    -- One-arm wave / audience interaction.
+    pcall(animatronic.setHeadRot, beat * 10, sway * 0.6, 0)
+    pcall(animatronic.setBodyRot, 0, sway * 0.25, 0)
+    pcall(animatronic.setLeftArmRot, -15 + math.abs(beat) * 70, 0, -20)
+    pcall(animatronic.setRightArmRot, 12 + beat * 12, 0, 8)
+  elseif danceStyle == 7 then
+    -- Pointing and a dramatic lean.
+    pcall(animatronic.setHeadRot, -8 + beat * 12, -beat * 18, 0)
+    pcall(animatronic.setBodyRot, 0, -beat * 20, beat * 10)
+    pcall(animatronic.setLeftArmRot, 12 + beat * 16, 0, 8)
+    pcall(animatronic.setRightArmRot, -15 + beat * 18, -beat * 55, 0)
+  elseif danceStyle == 8 then
+    -- Singing into an imaginary microphone, then opening both arms.
+    local open = (math.sin(t * math.pi * 0.7) + 1) * 0.5
+    pcall(animatronic.setHeadRot, -10 + beat * 8, sway * 0.5, 0)
+    pcall(animatronic.setBodyRot, beat * 8, 0, sway * 0.3)
+    pcall(animatronic.setLeftArmRot, -35 + open * 50, 0, -12)
+    pcall(animatronic.setRightArmRot, -35 + open * 50, 0, 12)
+  else
+    -- Big stage bow / clap-like alternating arms.
+    local clap = math.abs(math.sin(t * math.pi * 1.8))
+    pcall(animatronic.setHeadRot, 12 + clap * 22, beat * 10, 0)
+    pcall(animatronic.setBodyRot, 18 * math.abs(beat), 0, beat * 12)
+    pcall(animatronic.setLeftArmRot, -55 + clap * 45, 0, -10)
+    pcall(animatronic.setRightArmRot, 55 - clap * 45, 0, 10)
   end
   pcall(animatronic.push)
 end
