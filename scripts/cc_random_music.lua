@@ -9,8 +9,9 @@ local streams = {
   { name = "Lush", url = "https://ice1.somafm.com/lush-128-mp3", vocal = true },
   { name = "Indie Pop Rocks", url = "https://ice1.somafm.com/indiepop-128-mp3", vocal = true },
   { name = "Chillits", url = "https://ice1.somafm.com/chillits-128-mp3", vocal = false },
-  { name = "Radio Russia", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
-  { name = "Russian Classics", url = "https://icecast-vgtrk.cdnvideo.ru/vestifm_mp3_192kbps", vocal = true },
+  -- These two endpoints answer on plain port 80; CC:Tweaked blocks the old 8043/8000 URLs.
+  { name = "Radio Russia (verified)", url = "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_128kbps", vocal = true },
+  { name = "Mayak Russian Classics (verified)", url = "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_128kbps", vocal = true },
 }
 
 local function speakers()
