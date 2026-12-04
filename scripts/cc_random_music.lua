@@ -10,12 +10,16 @@ local streams = {
   { name = "Indie Pop Rocks", url = "https://ice1.somafm.com/indiepop-128-mp3" },
   { name = "Chillits", url = "https://ice1.somafm.com/chillits-128-mp3" },
 }
+local backgroundStreams = {
+  { name = "Chill background", url = "https://ice1.somafm.com/chillits-128-mp3" },
+  { name = "Lush background", url = "https://ice1.somafm.com/lush-128-mp3" },
+}
 
 local function speakers()
   local found = {}
   for _, name in ipairs(peripheral.getNames()) do
     if peripheral.getType(name) == "speaker" then
-      found[#found + 1] = peripheral.wrap(name)
+      found[#found + 1] = { name = name, device = peripheral.wrap(name) }
     end
   end
   if #found < 2 then
@@ -24,33 +28,47 @@ local function speakers()
   return found
 end
 
-local speakers = speakers()
+local allSpeakers = speakers()
+local front, background = {}, {}
+for _, item in ipairs(allSpeakers) do
+  local name = string.lower(item.name or "")
+  if name:find("back") or name:find("rear") or name:find("corner") then
+    background[#background + 1] = item
+  else
+    front[#front + 1] = item
+  end
+end
+if #front == 0 then front = allSpeakers end
 math.randomseed(os.epoch("utc"))
 local last = 0
 
-local function play(stream)
-  for _, speaker in ipairs(speakers) do
-    pcall(speaker.speakerStop)
+local function playOn(group, stream, volume)
+  for _, speaker in ipairs(group) do
+    local device = speaker.device
+    pcall(device.speakerStop)
     -- This HQ Speakers build accepts only the URL as speakerPlay's argument.
-    if speaker.speakerVolume then pcall(speaker.speakerVolume, 1.0) end
-    local ok, result = pcall(speaker.speakerPlay, stream.url)
+    if device.speakerVolume then pcall(device.speakerVolume, volume) end
+    local ok, result = pcall(device.speakerPlay, stream.url)
     if not ok or result == false then
       print("Speaker error: " .. tostring(result))
       return false
     end
-    if speaker.setLooping then pcall(speaker.setLooping, true) end
+    if device.setLooping then pcall(device.setLooping, true) end
   end
   return true
 end
 
-print("Kinetra surround music online - " .. #speakers .. " speakers")
+print("Kinetra surround music online - front/voice/instruments: " .. #front .. ", background corners: " .. #background)
 while true do
   local index
   repeat index = math.random(#streams) until #streams == 1 or index ~= last
   last = index
   local stream = streams[index]
   print("Playing: " .. stream.name)
-  if not play(stream) then
+  local bg = backgroundStreams[math.random(#backgroundStreams)]
+  local ok = playOn(front, stream, 1.0)
+  if #background > 0 then ok = playOn(background, bg, 0.35) and ok end
+  if not ok then
     print("Stream failed; trying another...")
     sleep(3)
   else
