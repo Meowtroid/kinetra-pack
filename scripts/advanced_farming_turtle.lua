@@ -3,8 +3,10 @@
 -- The turtle sweeps a rectangular farm, harvests mature crops, replants them,
 -- and deposits everything it collected into the trapped chest.
 
-local WIDTH = tonumber(({ ... })[1]) or 9
-local LENGTH = tonumber(({ ... })[2]) or 9
+-- Scan area; the turtle ignores paths, floors and decorative blocks inside it.
+-- No fixed 9x9 farm is required anymore.
+local WIDTH = tonumber(({ ... })[1]) or 32
+local LENGTH = tonumber(({ ... })[2]) or 32
 local FUEL_SLOTS = { 1, 2, 3 }
 
 local function selectFuel()
@@ -83,9 +85,26 @@ end
 
 local function moveForward()
   while not turtle.forward() do
-    if turtle.detect() then turtle.dig() else turtle.attack() end
+    -- Never dig a structure or a machine. Try a one-block detour instead.
+    if turtle.detect() then
+      turtle.turnRight()
+      if turtle.forward() then
+        turtle.turnLeft()
+        return true
+      end
+      turtle.turnLeft()
+      turtle.turnLeft()
+      if turtle.forward() then
+        turtle.turnRight()
+        return true
+      end
+      turtle.turnRight()
+    else
+      turtle.attack()
+    end
     sleep(0.2)
   end
+  return true
 end
 
 local function returnToStart()
