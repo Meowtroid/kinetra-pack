@@ -1,0 +1,8 @@
+name = "createsifter-1.21.1-2.3.0"
+filename = "createsifter-1.21.1-2.3.0.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/r018adCw/versions/Z5bTlA6P/createsifter-1.21.1-2.3.0.jar"
+hash-format = "sha256"
+hash = "79868995cab8e0002ee27245450b24f22ed84d87296bb93fdab312d02c178cbc"
