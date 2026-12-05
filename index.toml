@@ -800,7 +800,3 @@ file = "mods/storage-cc-a703e28391b91429.pw.toml"
 hash = "34b84bcb5d21d6e47e8ad05a87f997850e6510cef4dc30d233961156f570cdeb"
 metafile = true
 
-[[files]]
-file = "mods/storage-cc-b2ad8b255ed81c26.pw.toml"
-hash = "73c33d07c2eaaddf141d3532a6c81d21109bb9a7cc502e27a80e81237daedc1b"
-metafile = true
