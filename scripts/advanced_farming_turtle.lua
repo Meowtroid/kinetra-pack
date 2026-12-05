@@ -18,13 +18,14 @@ end
 
 local function refuelFromBarrel()
   if turtle.getFuelLevel() > 200 then return true end
-  -- Pull coal/charcoal from the barrel behind the turtle.
+  -- Pull any burnable item from the barrel behind the turtle (coal is not required).
   if peripheral then
     local barrel = peripheral.wrap("back")
     if barrel and barrel.list then
       for slot, item in pairs(barrel.list()) do
-        if item.name == "minecraft:coal" or item.name == "minecraft:charcoal" then
+        if item.name then
           turtle.suck(64)
+          if selectFuel() then turtle.refuel(64) end
           break
         end
       end
@@ -118,7 +119,7 @@ end
 
 while true do
   if not refuelFromBarrel() then
-    print("Put coal or charcoal in the barrel behind the turtle")
+    print("Put any fuel in the barrel behind the turtle, or refill the turtle fuel slot")
     sleep(10)
   else
   for row = 1, LENGTH do
