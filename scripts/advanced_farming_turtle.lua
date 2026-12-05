@@ -1,138 +1,87 @@
--- Advanced Farming turtle
--- Layout: trapped chest in front (output). No fuel or coal is consumed.
--- The turtle sweeps a rectangular farm, harvests mature crops, replants them,
--- and deposits everything it collected into the trapped chest.
-
--- Scan area; the turtle ignores paths, floors and decorative blocks inside it.
--- No fixed 9x9 farm is required anymore.
-local WIDTH = tonumber(({ ... })[1]) or 32
-local LENGTH = tonumber(({ ... })[2]) or 32
-local FUEL_SLOTS = { 1, 2, 3 }
-
-local function selectFuel()
-  for _, slot in ipairs(FUEL_SLOTS) do
-    if turtle.getItemCount(slot) > 0 then turtle.select(slot); return true end
+-- Farmer v4: start directly above a crop, chest behind, at flight height.
+local crops={
+ ['minecraft:wheat']={7,'minecraft:wheat_seeds'},
+ ['minecraft:carrots']={7,'minecraft:carrot'},
+ ['minecraft:potatoes']={7,'minecraft:potato'},
+ ['minecraft:beetroots']={3,'minecraft:beetroot_seeds'},
+ ['minecraft:nether_wart']={3,'minecraft:nether_wart'},
+}
+local function fuel()
+ local f=turtle.getFuelLevel()
+ if f=='unlimited' or f>100 then return true end
+ for i=1,16 do
+  local d=turtle.getItemDetail(i)
+  if d and (d.name=='minecraft:coal' or d.name=='minecraft:charcoal') then
+   turtle.select(i); turtle.refuel(8)
   end
-  return false
+ end
+ return turtle.getFuelLevel()>0
 end
-
-local function refuelFromBarrel()
-  -- Fuel comes only from the turtle's own inventory; the barrel is never touched.
-  if turtle.getFuelLevel() == "unlimited" or turtle.getFuelLevel() > 200 then return true end
-  for slot = 1, 16 do
-    local item = turtle.getItemDetail(slot)
-    if item and (item.name == "minecraft:coal" or item.name == "minecraft:charcoal") then
-      turtle.select(slot)
-      turtle.refuel(64)
-      if turtle.getFuelLevel() > 0 then return true end
-    end
+local function move(fn)
+ while not fuel() do print('Add coal to turtle inventory'); sleep(5) end
+ local ok,why=fn()
+ return ok,why
+end
+local function harvest()
+ local ok,d=turtle.inspectDown()
+ local c=ok and crops[d.name]
+ if not c then return false end
+ if d.state and tonumber(d.state.age)==c[1] then
+  local dug,why=turtle.digDown()
+  if not dug then print('Harvest blocked: '..tostring(why)); return true end
+  for i=1,16 do
+   local item=turtle.getItemDetail(i)
+   if item and item.name==c[2] then
+    turtle.select(i)
+    local planted,err=turtle.placeDown()
+    if not planted then print('Replant failed: '..tostring(err)) end
+    return true
+   end
   end
-  return turtle.getFuelLevel() > 0
+  print('Missing seeds: '..c[2])
+ end
+ return true
 end
-
-local function isMature(data)
-  if not data then return false end
-  -- Only treat actual crop blocks as farm plants; this prevents the sweep from
-  -- breaking paths, machines, chests or decorative blocks.
-  local crop = data.name == "minecraft:wheat" or data.name == "minecraft:carrots" or
-    data.name == "minecraft:potatoes" or data.name == "minecraft:beetroots" or
-    data.name == "minecraft:nether_wart" or data.name == "minecraft:torchflower_crop" or
-    data.name == "minecraft:pitcher_crop"
-  if not crop then return false end
-  local age = data.state and (data.state.age or data.state.growth)
-  if age ~= nil then
-    local maxAge = (data.name == "minecraft:nether_wart" and 3) or
-      ((data.name == "minecraft:torchflower_crop" or data.name == "minecraft:pitcher_crop") and 1) or 7
-    return tonumber(age) and tonumber(age) >= maxAge
+local function unload()
+ turtle.turnRight(); turtle.turnRight()
+ local ok,d=turtle.inspect()
+ if ok and (d.name=='minecraft:chest' or d.name=='minecraft:trapped_chest') then
+  for i=1,16 do
+   local item=turtle.getItemDetail(i)
+   if item and item.name~='minecraft:coal' and item.name~='minecraft:charcoal' then
+    turtle.select(i); turtle.drop()
+   end
   end
-  return true
+ else print('Put output chest behind starting position at turtle height') end
+ turtle.turnRight(); turtle.turnRight()
 end
-
-local function harvestAndPlant()
-  local ok, data = turtle.inspectDown()
-  if not ok then return end
-  if isMature(data) then
-    turtle.digDown()
-    -- Auto-detect farmland below the crop before replanting.
-    local baseOk, base = turtle.inspectDown()
-    local farmland = not baseOk
-    if not farmland then return end
-    -- Replant using the matching seed/crop from inventory.
-    for slot = 1, 16 do
-      local detail = turtle.getItemDetail(slot)
-      if detail and (detail.name == "minecraft:wheat_seeds" or detail.name == "minecraft:carrot" or detail.name == "minecraft:potato" or detail.name == "minecraft:beetroot_seeds") then
-        turtle.select(slot); turtle.placeDown(); break
-      end
-    end
-  end
-end
-
-local function deposit()
-  turtle.turnLeft(); turtle.turnLeft()
-  for slot = 1, 16 do
-    local isFuelSlot = false
-    for _, fuelSlot in ipairs(FUEL_SLOTS) do if slot == fuelSlot then isFuelSlot = true end end
-    if not isFuelSlot and turtle.getItemCount(slot) > 0 then
-      turtle.select(slot); turtle.drop()
-    end
-  end
-  turtle.turnLeft(); turtle.turnLeft()
-end
-
-local function moveForward()
-  if not refuelFromBarrel() then error('No fuel: put coal in turtle inventory') end
-  if turtle.detect() then error('Path blocked. Turtle must travel ABOVE crops. No blocks were broken.') end
-  while not turtle.forward() do
-    -- Never dig a structure or a machine. Try a one-block detour instead.
-    if turtle.detect() then
-      turtle.turnRight()
-      if turtle.forward() then
-        turtle.turnLeft()
-        return true
-      end
-      turtle.turnLeft()
-      turtle.turnLeft()
-      if turtle.forward() then
-        turtle.turnRight()
-        return true
-      end
-      turtle.turnRight()
-    else
-      turtle.attack()
-    end
-    sleep(0.2)
-  end
-  return true
-end
-
-local function returnToStart()
-  -- The snake pattern ends at the far corner. Retrace the last row and column
-  -- so startup can keep farming the same area forever.
-  turtle.turnLeft(); turtle.turnLeft()
-  for _ = 1, WIDTH - 1 do moveForward() end
-  if LENGTH % 2 == 1 then turtle.turnRight() else turtle.turnLeft() end
-  for _ = 1, LENGTH - 1 do moveForward() end
-end
-
+print('Farmer v4: crop boundaries, backtracking, obstacle avoidance')
 while true do
-  if not refuelFromBarrel() then
-    print('No fuel: put coal in turtle inventory')
-    sleep(10)
-  else
-  print('Starting farm scan. Travel height must be one block above plants.')
-  for row = 1, LENGTH do
-    for col = 1, WIDTH do
-      harvestAndPlant()
-      if col < WIDTH then moveForward() end
+ local visited={['0,0']=true}
+ local count=0
+ local function explore(x,z,dir,depth)
+  count=count+1
+  harvest()
+  local dx={0,1,0,-1}; local dz={-1,0,1,0}
+  for turn=1,4 do
+   local nx,nz=x+dx[dir+1],z+dz[dir+1]
+   local key=nx..','..nz
+   if depth<128 and count<1024 and not visited[key] then
+    visited[key]=true
+    if not turtle.detect() and move(turtle.forward) then
+     local ok,d=turtle.inspectDown()
+     if ok and crops[d.name] then
+      explore(nx,nz,dir,depth+1)
+     else print('Farm edge: back and turn') end
+     local back,why=move(turtle.back)
+     if not back then error('Return blocked; leave turtle here: '..tostring(why)) end
     end
-    if row < LENGTH then
-      if row % 2 == 1 then turtle.turnRight(); moveForward(); turtle.turnRight()
-      else turtle.turnLeft(); moveForward(); turtle.turnLeft() end
-    end
+   end
+   turtle.turnRight(); dir=(dir+1)%4
   end
-    deposit()
-    returnToStart()
-    print("Farm sweep complete; waiting 30 seconds for regrowth.")
-    sleep(30)
-  end
+ end
+ explore(0,0,0,0)
+ unload()
+ print('Round complete: '..count..' crop cells. Waiting 30s')
+ sleep(30)
 end
