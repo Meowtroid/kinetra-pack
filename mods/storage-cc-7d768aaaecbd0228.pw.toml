@@ -1,0 +1,8 @@
+name = "Storage Drawers"
+filename = "StorageDrawers-neoforge-1.21.1-13.11.4.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/guitPqEi/versions/px0CCB06/StorageDrawers-neoforge-1.21.1-13.11.4.jar"
+hash-format = "sha256"
+hash = "7d768aaaecbd0228c57d3a3c1fcee0c04469a42ea218925f93763ed33afe566c"

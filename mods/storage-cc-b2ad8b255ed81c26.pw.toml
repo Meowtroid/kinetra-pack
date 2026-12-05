@@ -1,0 +1,8 @@
+name = "Turtlematic"
+filename = "turtlematic-forge-1.21.1-1.4.10.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/UogK5QqE/versions/BYUhSZ5W/turtlematic-forge-1.21.1-1.4.10.jar"
+hash-format = "sha256"
+hash = "b2ad8b255ed81c268d664062aefc626e1f5867466d57dd166874255698ea42cc"
