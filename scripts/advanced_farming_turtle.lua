@@ -17,9 +17,17 @@ local function selectFuel()
 end
 
 local function refuelFromBarrel()
-  -- The Advanced Turtle has fuel-free movement in this setup. Never inspect,
-  -- pull from, or consume items in the barrel.
-  return true
+  -- Fuel comes only from the turtle's own inventory; the barrel is never touched.
+  if turtle.getFuelLevel() == "unlimited" or turtle.getFuelLevel() > 200 then return true end
+  for slot = 1, 16 do
+    local item = turtle.getItemDetail(slot)
+    if item and (item.name == "minecraft:coal" or item.name == "minecraft:charcoal") then
+      turtle.select(slot)
+      turtle.refuel(64)
+      if turtle.getFuelLevel() > 0 then return true end
+    end
+  end
+  return turtle.getFuelLevel() > 0
 end
 
 local function isMature(data)
