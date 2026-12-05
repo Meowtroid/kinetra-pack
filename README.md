@@ -13,8 +13,10 @@ apply available server pack updates before loading the game. A game already runn
 a restart after changed mods. Download music and unmodded-client chat nags are disabled.
 The files in [unresolved.txt](unresolved.txt) are still required where applicable in this starter.
 
-For Prism, use the [startup ZIP](https://github.com/Meowtroid/kinetra-pack/releases/download/starter-2026-12-03-pinned/Kinetra-Prism-Startupdate.zip).
-It uses the official Packwiz bootstrap before Minecraft and the same AutoModpack build.
+For Prism, import the [complete Prism ZIP](https://github.com/Meowtroid/kinetra-pack/releases/download/kinetra-prism-2026-12-05/Kinetra-Prism-Startupdate.zip)
+through Add Instance > Import. Select Java 21. The ZIP contains the full client mod set,
+including Kinetra's patched and private client mods, plus the AutoModpack server pin.
+The earlier Packwiz-only Prism starter omitted required client mods and is superseded.
 
 ## Kinetra-specific updater changes
 
