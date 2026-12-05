@@ -40,6 +40,7 @@ local function harvest()
  if d.state and tonumber(d.state.age)==c[1] then
   local dug,why=turtle.digDown()
   if not dug then print('Harvest blocked: '..tostring(why)); return true end
+  turtle.suckDown()
   for i=1,16 do
    local item=turtle.getItemDetail(i)
    if item and item.name==c[2] then
@@ -54,30 +55,52 @@ local function harvest()
  return true
 end
 local function unload()
- turtle.turnRight(); turtle.turnRight()
- local ok,d=turtle.inspect()
- if ok and (d.name=='minecraft:chest' or d.name=='minecraft:trapped_chest') then
+ local function chest(inspect)
+  local ok,d=inspect()
+  return ok and (d.name=='minecraft:chest' or d.name=='minecraft:trapped_chest')
+ end
+ local drop=nil
+ local turns=0
+ if chest(turtle.inspectDown) then drop=turtle.dropDown
+ elseif chest(turtle.inspectUp) then drop=turtle.dropUp
+ else
+  for n=0,3 do
+   if chest(turtle.inspect) then drop=turtle.drop; break end
+   turtle.turnRight(); turns=(turns+1)%4
+  end
+ end
+ if drop then
   for i=1,16 do
    local item=turtle.getItemDetail(i)
    if item and item.name~='minecraft:coal' and item.name~='minecraft:charcoal' then
-    turtle.select(i); turtle.drop()
+    turtle.select(i)
+    while turtle.getItemCount(i)>0 do
+     if not drop() then
+      print('Cannot unload: chest full or access denied. Retrying in 5s')
+      sleep(5)
+     end
+    end
    end
   end
- else print('Put output chest behind starting position at turtle height') end
- turtle.turnRight(); turtle.turnRight()
+ else error('No chest at START. Place chest touching turtle at its starting position') end
+ for n=1,(4-turns)%4 do turtle.turnRight() end
 end
 print('Farmer v4: crop boundaries, backtracking, obstacle avoidance')
 while true do
  local visited={['0,0']=true}
  local count=0
+ local returning=false
  local function explore(x,z,dir,depth)
   count=count+1
   harvest()
+  local empty=0
+  for i=1,16 do if turtle.getItemCount(i)==0 then empty=empty+1 end end
+  if empty<2 then returning=true end
   local dx={0,1,0,-1}; local dz={-1,0,1,0}
   for turn=1,4 do
    local nx,nz=x+dx[dir+1],z+dz[dir+1]
    local key=nx..','..nz
-   if depth<128 and count<1024 and not visited[key] then
+   if not returning and depth<128 and count<1024 and not visited[key] then
     visited[key]=true
     if not turtle.detect() and move(turtle.forward) then
      local ok,d=turtle.inspectDown()
