@@ -1,5 +1,5 @@
 -- Advanced Farming turtle
--- Layout: barrel behind the turtle (fuel), trapped chest in front (output).
+-- Layout: trapped chest in front (output). No fuel or coal is consumed.
 -- The turtle sweeps a rectangular farm, harvests mature crops, replants them,
 -- and deposits everything it collected into the trapped chest.
 
@@ -17,22 +17,9 @@ local function selectFuel()
 end
 
 local function refuelFromBarrel()
-  if turtle.getFuelLevel() > 200 then return true end
-  -- Pull any burnable item from the barrel behind the turtle (coal is not required).
-  if peripheral then
-    local barrel = peripheral.wrap("back")
-    if barrel and barrel.list then
-      for slot, item in pairs(barrel.list()) do
-        if item.name then
-          turtle.suck(64)
-          if selectFuel() then turtle.refuel(64) end
-          break
-        end
-      end
-    end
-  end
-  if selectFuel() then turtle.refuel(1) end
-  return turtle.getFuelLevel() > 0
+  -- The Advanced Turtle has fuel-free movement in this setup. Never inspect,
+  -- pull from, or consume items in the barrel.
+  return true
 end
 
 local function isMature(data)
@@ -119,7 +106,6 @@ end
 
 while true do
   if not refuelFromBarrel() then
-    print("Put any fuel in the barrel behind the turtle, or refill the turtle fuel slot")
     sleep(10)
   else
   for row = 1, LENGTH do
