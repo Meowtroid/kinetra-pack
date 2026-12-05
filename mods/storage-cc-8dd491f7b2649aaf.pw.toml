@@ -1,0 +1,8 @@
+name = "Classic Peripherals"
+filename = "classicperipherals-neoforge-1.21.1-0.6.6.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/F0AMrDjl/versions/DBZz28vf/classicperipherals-neoforge-1.21.1-0.6.6.jar"
+hash-format = "sha256"
+hash = "8dd491f7b2649aaf8240867a4b1c22033956c6dbc9f655a7216fcb4f61e97bb0"

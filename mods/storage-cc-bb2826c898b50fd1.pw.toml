@@ -1,0 +1,8 @@
+name = "Re-Plethora-1.19.5-kinetra-bridge2"
+filename = "Re-Plethora-1.19.5-kinetra-bridge2.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/Meowtroid/kinetra-pack/main/files/Re-Plethora-1.19.5-kinetra-bridge2.jar"
+hash-format = "sha256"
+hash = "bb2826c898b50fd185334d23cb3d9a132b7de53afec380ca242786f4a176a306"

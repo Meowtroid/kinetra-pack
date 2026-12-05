@@ -1,0 +1,8 @@
+name = "kinetra-plethora-bridge-0.1.0"
+filename = "kinetra-plethora-bridge-0.1.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/Meowtroid/kinetra-pack/main/files/kinetra-plethora-bridge-0.1.0.jar"
+hash-format = "sha256"
+hash = "25fc4cd71afacd41d9787445dffe850243abaa253b27e32f4430f8521f43c350"
