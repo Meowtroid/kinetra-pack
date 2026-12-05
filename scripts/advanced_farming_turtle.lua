@@ -34,9 +34,20 @@ end
 
 local function isMature(data)
   if not data then return false end
+  -- Only treat actual crop blocks as farm plants; this prevents the sweep from
+  -- breaking paths, machines, chests or decorative blocks.
+  local crop = data.name == "minecraft:wheat" or data.name == "minecraft:carrots" or
+    data.name == "minecraft:potatoes" or data.name == "minecraft:beetroots" or
+    data.name == "minecraft:nether_wart" or data.name == "minecraft:torchflower_crop" or
+    data.name == "minecraft:pitcher_crop"
+  if not crop then return false end
   local age = data.state and (data.state.age or data.state.growth)
-  if age ~= nil then return tonumber(age) and tonumber(age) >= 7 end
-  return data.name == "minecraft:carrots" or data.name == "minecraft:potatoes" or data.name == "minecraft:wheat"
+  if age ~= nil then
+    local maxAge = (data.name == "minecraft:nether_wart" and 3) or
+      ((data.name == "minecraft:torchflower_crop" or data.name == "minecraft:pitcher_crop") and 1) or 7
+    return tonumber(age) and tonumber(age) >= maxAge
+  end
+  return true
 end
 
 local function harvestAndPlant()
@@ -44,6 +55,10 @@ local function harvestAndPlant()
   if not ok then return end
   if isMature(data) then
     turtle.digDown()
+    -- Auto-detect farmland below the crop before replanting.
+    local baseOk, base = turtle.inspectDown()
+    local farmland = baseOk and (base.name == "minecraft:farmland" or base.name == "minecraft:soul_soil" or base.name == "minecraft:dirt")
+    if not farmland then return end
     -- Replant using the matching seed/crop from inventory.
     for slot = 1, 16 do
       local detail = turtle.getItemDetail(slot)
