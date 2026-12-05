@@ -55,7 +55,7 @@ local function harvestAndPlant()
     turtle.digDown()
     -- Auto-detect farmland below the crop before replanting.
     local baseOk, base = turtle.inspectDown()
-    local farmland = baseOk and (base.name == "minecraft:farmland" or base.name == "minecraft:soul_soil" or base.name == "minecraft:dirt")
+    local farmland = not baseOk
     if not farmland then return end
     -- Replant using the matching seed/crop from inventory.
     for slot = 1, 16 do
@@ -80,6 +80,8 @@ local function deposit()
 end
 
 local function moveForward()
+  if not refuelFromBarrel() then error('No fuel: put coal in turtle inventory') end
+  if turtle.detect() then error('Path blocked. Turtle must travel ABOVE crops. No blocks were broken.') end
   while not turtle.forward() do
     -- Never dig a structure or a machine. Try a one-block detour instead.
     if turtle.detect() then
@@ -114,8 +116,10 @@ end
 
 while true do
   if not refuelFromBarrel() then
+    print('No fuel: put coal in turtle inventory')
     sleep(10)
   else
+  print('Starting farm scan. Travel height must be one block above plants.')
   for row = 1, LENGTH do
     for col = 1, WIDTH do
       harvestAndPlant()
