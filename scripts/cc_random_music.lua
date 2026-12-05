@@ -133,6 +133,12 @@ end
 local function playOn(group, stream, volume)
   -- HQ Speakers synchronizes the entire attached speaker group in one packet.
   local leader = group[1] and group[1].device
+  -- Always stop the previous loop before starting a new source; otherwise a
+  -- song change can leave the old stream playing underneath the new one.
+  if leader and leader.speakerStopAll then pcall(leader.speakerStopAll) end
+  for _, speaker in ipairs(group) do
+    if speaker.device and speaker.device.speakerStop then pcall(speaker.device.speakerStop) end
+  end
   if leader and leader.speakerPlayAll then
     if leader.speakerVolumeAll then pcall(leader.speakerVolumeAll, volume) end
     local ok, result = pcall(leader.speakerPlayAll, stream.url)
