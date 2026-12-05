@@ -117,7 +117,10 @@ local function returnToStart()
 end
 
 while true do
-  assert(refuelFromBarrel(), "Put coal or charcoal in the barrel behind the turtle")
+  if not refuelFromBarrel() then
+    print("Put coal or charcoal in the barrel behind the turtle")
+    sleep(10)
+  else
   for row = 1, LENGTH do
     for col = 1, WIDTH do
       harvestAndPlant()
@@ -128,8 +131,9 @@ while true do
       else turtle.turnLeft(); moveForward(); turtle.turnLeft() end
     end
   end
-  deposit()
-  returnToStart()
-  print("Farm sweep complete; waiting 30 seconds for regrowth.")
-  sleep(30)
+    deposit()
+    returnToStart()
+    print("Farm sweep complete; waiting 30 seconds for regrowth.")
+    sleep(30)
+  end
 end
