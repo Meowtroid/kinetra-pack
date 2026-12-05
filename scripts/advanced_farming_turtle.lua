@@ -88,16 +88,29 @@ local function moveForward()
   end
 end
 
-assert(refuelFromBarrel(), "Put coal or charcoal in the barrel behind the turtle")
-for row = 1, LENGTH do
-  for col = 1, WIDTH do
-    harvestAndPlant()
-    if col < WIDTH then moveForward() end
-  end
-  if row < LENGTH then
-    if row % 2 == 1 then turtle.turnRight(); moveForward(); turtle.turnRight()
-    else turtle.turnLeft(); moveForward(); turtle.turnLeft() end
-  end
+local function returnToStart()
+  -- The snake pattern ends at the far corner. Retrace the last row and column
+  -- so startup can keep farming the same area forever.
+  turtle.turnLeft(); turtle.turnLeft()
+  for _ = 1, WIDTH - 1 do moveForward() end
+  if LENGTH % 2 == 1 then turtle.turnRight() else turtle.turnLeft() end
+  for _ = 1, LENGTH - 1 do moveForward() end
 end
-deposit()
-print("Farm sweep complete; crops replanted and output deposited.")
+
+while true do
+  assert(refuelFromBarrel(), "Put coal or charcoal in the barrel behind the turtle")
+  for row = 1, LENGTH do
+    for col = 1, WIDTH do
+      harvestAndPlant()
+      if col < WIDTH then moveForward() end
+    end
+    if row < LENGTH then
+      if row % 2 == 1 then turtle.turnRight(); moveForward(); turtle.turnRight()
+      else turtle.turnLeft(); moveForward(); turtle.turnLeft() end
+    end
+  end
+  deposit()
+  returnToStart()
+  print("Farm sweep complete; waiting 30 seconds for regrowth.")
+  sleep(30)
+end
