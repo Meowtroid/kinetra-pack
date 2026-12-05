@@ -5,7 +5,18 @@ local crops={
  ['minecraft:potatoes']={7,'minecraft:potato'},
  ['minecraft:beetroots']={3,'minecraft:beetroot_seeds'},
  ['minecraft:nether_wart']={3,'minecraft:nether_wart'},
+ ['farmersdelight:tomatoes']={3,'farmersdelight:tomato_seeds'},
+ ['farmersdelight:budding_tomatoes']={99,'farmersdelight:tomato_seeds'},
+ ['farmersdelight:cabbages']={7,'farmersdelight:cabbage_seeds'},
+ ['farmersdelight:onions']={7,'farmersdelight:onion'},
+ ['farmersdelight:rice_panicles']={3,'farmersdelight:rice'},
+ ['farmersdelight:rice']={99,'farmersdelight:rice'},
 }
+-- Unknown age-bearing plants remain traversable, but are never harvested
+-- without a known maturity threshold and replant item.
+local function isCrop(d)
+ return d and (crops[d.name] or (d.state and d.state.age~=nil))
+end
 local function fuel()
  local f=turtle.getFuelLevel()
  if f=='unlimited' or f>100 then return true end
@@ -70,7 +81,7 @@ while true do
     visited[key]=true
     if not turtle.detect() and move(turtle.forward) then
      local ok,d=turtle.inspectDown()
-     if ok and crops[d.name] then
+     if ok and isCrop(d) then
       explore(nx,nz,dir,depth+1)
      else print('Farm edge: back and turn') end
      local back,why=move(turtle.back)
