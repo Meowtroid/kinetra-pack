@@ -1,0 +1,8 @@
+name = "Drive-By-Sable"
+filename = "drivebysable-r2.0.4.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/rrNGnYXg/versions/JOu5h38h/drivebysable-r2.0.4.jar"
+hash-format = "sha256"
+hash = "2288d6b6073573e7b5d9e9910ff4ff33b65d7af6591432d5913b0cdabda7875b"

@@ -815,3 +815,38 @@ metafile = true
 file = "mods/storage-cc-0ce9bb97a68a2fc7.pw.toml"
 hash = "aa83bf05118e962492498240a38f3429fd1d10bdec4ed5828aa85df7a2d0c253"
 metafile = true
+
+[[files]]
+file = "mods/storage-cc-69e9be30cfb28b7a.pw.toml"
+hash = "afd224db46b45ec16f93d71542ec640198426d7eebfbda71cd8100c8f4c9b6c6"
+metafile = true
+
+[[files]]
+file = "mods/storage-cc-a3d229df72471de9.pw.toml"
+hash = "d3582c0483c9625c26495e03e5848a11b63b6f90f2997fe9d14c7e3527feed7b"
+metafile = true
+
+[[files]]
+file = "mods/storage-cc-71e9c3ac39089e72.pw.toml"
+hash = "5403f69bd31fb9a863b2a2d2669e6f848ed6c6dee8e855169592c9d3e9a6a14e"
+metafile = true
+
+[[files]]
+file = "mods/storage-cc-2598d248c4820d58.pw.toml"
+hash = "e26fdbfc9b41691222ba32958bb4239679c8874ceb91de97a1440b41b1e41027"
+metafile = true
+
+[[files]]
+file = "mods/storage-cc-2288d6b6073573e7.pw.toml"
+hash = "e1399d88a4702e06cd0fa31137df3c61c50273e7c1199cdaa3f59b69176ec373"
+metafile = true
+
+[[files]]
+file = "mods/storage-cc-921203cbc6595785.pw.toml"
+hash = "cf75fa99cd6e1e813a09b5e127a05a0d9f15253bb117dd93463f85f52e4a4126"
+metafile = true
+
+[[files]]
+file = "mods/storage-cc-f9a51c0e76907d13.pw.toml"
+hash = "c4821ceb7d3e80c8693b6ed6dcbeb6f2aafa65a69cc5c68609c62c8284a9732c"
+metafile = true

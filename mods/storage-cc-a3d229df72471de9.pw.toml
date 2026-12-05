@@ -1,0 +1,8 @@
+name = "Create: Copyfoxes"
+filename = "copyfoxies-2.2.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/VmFTbxHn/versions/3p7AS7dV/copyfoxies-2.2.1.jar"
+hash-format = "sha256"
+hash = "a3d229df72471de9355a8988273159121edeeb10933f2ed0e8057d32c3bd74c5"

@@ -1,0 +1,8 @@
+name = "Petrolpark's Library"
+filename = "petrolpark-1.21.1-1.5.14.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/ik2WZkTZ/versions/lRQX0OLg/petrolpark-1.21.1-1.5.14.jar"
+hash-format = "sha256"
+hash = "921203cbc659578566a34037ccdd2dfef07525557533972123660d4e92bb312e"

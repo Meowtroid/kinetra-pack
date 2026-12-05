@@ -1,0 +1,8 @@
+name = "Dashpanels"
+filename = "dashpanels-2.1+neoforge1.21.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/xZJfGh82/versions/aH1Oe6Kk/dashpanels-2.1%2Bneoforge1.21.1.jar"
+hash-format = "sha256"
+hash = "2598d248c4820d58c5fb7e19ddf2106960d758b6ff7c419aa4bc57e176b2540b"
