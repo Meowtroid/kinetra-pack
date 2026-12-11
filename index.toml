@@ -782,7 +782,7 @@ metafile = true
 
 [[files]]
 file = "mods/cc-ultimate-compat.pw.toml"
-hash = "1ec7b7e4fe84437165c64d50818d3d8281a172385fe6f2876110a13dc4da31ff"
+hash = "8a6b3b3945927a481e80307b3970532c16843d1b72d8356ae5b6ecdcafba011b"
 metafile = true
 
 [[files]]
