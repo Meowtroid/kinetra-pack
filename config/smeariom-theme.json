@@ -1,0 +1,48 @@
+{
+  "active": "Kinetra Labs",
+  "custom": [
+    {
+      "name": "Kinetra Labs",
+      "base": "Smeariom",
+      "colors": {
+        "accent": "#50D4C4",
+        "accent2": "#7DB7FF",
+        "window": "#0E1412",
+        "sidebar": "#0B100F",
+        "header": "#111816",
+        "card": "#131B19",
+        "cardHover": "#18221F",
+        "border": "#222C29",
+        "text": "#E9EEEC",
+        "muted": "#8B9692",
+        "faint": "#56615D",
+        "backdrop": "#050807"
+      },
+      "windowOpacity": 96,
+      "backdropDim": 55,
+      "radius": 4,
+      "uiScale": 100,
+      "sidebarRight": false,
+      "sidebarCompact": false,
+      "sidebarWidth": 118,
+      "cardSpacing": 7,
+      "density": "COMFORTABLE",
+      "columns": 0,
+      "font": "DEFAULT",
+      "fontScale": 100,
+      "boldTitles": true,
+      "textShadow": true,
+      "animations": true,
+      "animSpeed": 100,
+      "background": "NONE",
+      "backgroundImage": "",
+      "backgroundStrength": 60,
+      "accentLine": true,
+      "uiSounds": true,
+      "uiSoundVolume": 60,
+      "uiSoundStyle": 0,
+      "toggleStyle": 2,
+      "moduleLayout": 0
+    }
+  ]
+}
