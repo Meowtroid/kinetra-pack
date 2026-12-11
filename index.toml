@@ -874,3 +874,8 @@ metafile = true
 file = "mods/storage-cc-349fd2aa8930b232.pw.toml"
 hash = "3f67cd5edd3f07b5b52fa99f7df7231429bb1fd2adba6790b85da9e74ea84d88"
 metafile = true
+
+[[files]]
+file = "mods/smeariom.pw.toml"
+hash = "a387b9c1105517daa631f32adbf9d9ed45314323c942d8dd39d697b89f4e8072"
+metafile = true
