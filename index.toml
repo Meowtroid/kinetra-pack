@@ -782,7 +782,7 @@ metafile = true
 
 [[files]]
 file = "mods/cc-ultimate-compat.pw.toml"
-hash = "2b905b54f2959b86a45f970f7c109834f92c5dc198a99fe05ad3591bc28bc1c8"
+hash = "1ec7b7e4fe84437165c64d50818d3d8281a172385fe6f2876110a13dc4da31ff"
 metafile = true
 
 [[files]]
@@ -879,3 +879,7 @@ metafile = true
 file = "mods/smeariom.pw.toml"
 hash = "a387b9c1105517daa631f32adbf9d9ed45314323c942d8dd39d697b89f4e8072"
 metafile = true
+
+[[files]]
+file = "supra-factory-startup.lua"
+hash = "8d3c1e50d274366f4dd126ae957c284eba0e0cf7e0180f51f952158ab3aa48d6"
