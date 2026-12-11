@@ -781,8 +781,8 @@ hash = "f89092c1732211a189bd7045800b5275dfdb4e2f4aa2c7477a4008ed9dcbeed3"
 metafile = true
 
 [[files]]
-file = "mods/storage-cc-82c78d003cf89844.pw.toml"
-hash = "78e73e5fd3f57388b477da9a26e4f1600073c9233492948589c8073e05e822d2"
+file = "mods/cc-ultimate-compat.pw.toml"
+hash = "2b905b54f2959b86a45f970f7c109834f92c5dc198a99fe05ad3591bc28bc1c8"
 metafile = true
 
 [[files]]
