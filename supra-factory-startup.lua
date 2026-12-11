@@ -16,6 +16,10 @@ local CONFIG = {
     inbound_names       = {}, -- blank: connected chests and Shulker Boxes
     process_buffer_name = "", -- blank: first item silo; otherwise first inbound chest
     supra_interval     = 5,
+    recipe_timeout     = 2.5, -- seconds for each read-only peripheral lookup
+    recipe_scan_budget = 20,  -- maximum time per background sweep
+    recipe_detail_limit = 32, -- never inspect the whole pack recipe-by-recipe
+    recipe_page_limit  = 64,
     supra_batch        = 32, -- 1-32
     supra_core_name    = "", -- leave blank to detect exactly one core
     supra_vault_names  = {}, -- optionally supply exact storage peripheral names
@@ -245,7 +249,8 @@ end
 -- ================ STORAGE ROUTING AND SUPRA CORE ================
 local supraMessage, lastStoreMessage = "Core: waiting", "Storage: waiting"
 local supraJob
-local supraCatalog, supraCatalogName, supraCatalogAt
+local probe -- read-only time-boxed call; defined below
+local pinBlockedUntil={}
 local cursor = 1
 local XP_NUGGET, XP_BLOCK = "create:experience_nugget", "create:experience_block"
 local DEBRIS,SCRAP,GOLD,GOLD_BLOCK,NETHERITE =
@@ -399,7 +404,7 @@ local function stage(src,id,amount,slot)
     return total
 end
 
-local function craftBatch(c,src,id,grid,batch,result,targets)
+local function craftBatch(c,src,id,grid,batch,result,targets,provisional)
     if batch<1 then return 0,true end
     supraJob={name=c.name,result=result,targets=targets,barrels=c.barrels,inputs={}}
     local okToRun=true
@@ -407,6 +412,12 @@ local function craftBatch(c,src,id,grid,batch,result,targets)
         if grid[slot] and stage(src,grid[slot],batch,slot)~=batch then okToRun=false;break end
     end
     local n=0
+    -- A pinned offline recipe is not authority over a live datapack.
+    if okToRun and provisional and type(c.core.matches)=="function" then
+        local matches=probe(c.core.matches)
+        okToRun=type(matches)=="table" and type(matches.craft)=="table" and matches.craft.id==id
+        if not okToRun then pinBlockedUntil[c.name..":"..id]=os.clock()+60 end
+    end
     if okToRun then
         local ok,resultObject=pcall(c.core.craft,id,batch)
         if ok and type(resultObject)=="table" then n=resultObject.items or 0 end
@@ -460,61 +471,319 @@ local function selectCore()
     return found[1],peripheral.getName(found[1])
 end
 
-local function recipePage(core,query,offset,kind)
-    local modern=type(core.recipeCatalog)=="function"
-    local method=modern and core.recipeCatalog or core.recipes
-    if type(method)~="function" then return nil,"recipe API missing; install CCUC 1.0.5" end
-    local ok,page
-    if modern then ok,page=pcall(method,query,offset,kind)
-    else ok,page=pcall(method,kind=="blocks" and "block" or query,offset) end
-    if not ok then return nil,tostring(page) end
-    if type(page)~="table" or type(page.rows)~="table" or type(page.nextOffset)~="number"
-        or (page.nextOffset~=-1 and page.nextOffset<=offset) then
-        return nil,"invalid recipe page at offset "..offset
+-- Only deterministic 4/9-to-one recipes from the pinned Vanilla/Create pack.
+-- The live Core checks the recipe against staged inputs before it can consume them.
+local pins={
+    {"minecraft:amethyst_shard","minecraft:amethyst_block","minecraft:amethyst_block",4},
+    {"minecraft:bamboo","minecraft:bamboo_block","minecraft:bamboo_block",9},
+    {"minecraft:bone_meal","minecraft:bone_block","minecraft:bone_block",9},
+    {"minecraft:brick","minecraft:bricks","minecraft:bricks",4},
+    {"minecraft:clay_ball","minecraft:clay","minecraft:clay",4},
+    {"minecraft:coal","minecraft:coal_block","minecraft:coal_block",9},
+    {"minecraft:copper_ingot","minecraft:copper_block","minecraft:copper_block",9},
+    {"minecraft:diamond","minecraft:diamond_block","minecraft:diamond_block",9},
+    {"minecraft:dried_kelp","minecraft:dried_kelp_block","minecraft:dried_kelp_block",9},
+    {"minecraft:pointed_dripstone","minecraft:dripstone_block","minecraft:dripstone_block",4},
+    {"minecraft:emerald","minecraft:emerald_block","minecraft:emerald_block",9},
+    {"minecraft:glowstone_dust","minecraft:glowstone","minecraft:glowstone",4},
+    {"minecraft:gold_ingot","minecraft:gold_block","minecraft:gold_block",9},
+    {"minecraft:wheat","minecraft:hay_block","minecraft:hay_block",9},
+    {"minecraft:honeycomb","minecraft:honeycomb_block","minecraft:honeycomb_block",4},
+    {"minecraft:iron_ingot","minecraft:iron_block","minecraft:iron_block",9},
+    {"minecraft:lapis_lazuli","minecraft:lapis_block","minecraft:lapis_block",9},
+    {"minecraft:magma_cream","minecraft:magma_block","minecraft:magma_block",4},
+    {"minecraft:melon_slice","minecraft:melon","minecraft:melon",9},
+    {"minecraft:nether_brick","minecraft:nether_bricks","minecraft:nether_bricks",4},
+    {"minecraft:nether_wart","minecraft:nether_wart_block","minecraft:nether_wart_block",9},
+    {"minecraft:netherite_ingot","minecraft:netherite_block","minecraft:netherite_block",9},
+    {"minecraft:quartz","minecraft:quartz_block","minecraft:quartz_block",4},
+    {"minecraft:raw_copper","minecraft:raw_copper_block","minecraft:raw_copper_block",9},
+    {"minecraft:raw_gold","minecraft:raw_gold_block","minecraft:raw_gold_block",9},
+    {"minecraft:raw_iron","minecraft:raw_iron_block","minecraft:raw_iron_block",9},
+    {"minecraft:redstone","minecraft:redstone_block","minecraft:redstone_block",9},
+    {"minecraft:slime_ball","minecraft:slime_block","minecraft:slime_block",9},
+    {"minecraft:snowball","minecraft:snow_block","minecraft:snow_block",4},
+    {"create:brass_ingot","create:crafting/materials/brass_block_from_compacting","create:brass_block",9},
+    {"create:cardboard","create:crafting/materials/cardboard_block","create:cardboard_block",4},
+    {"create:andesite_alloy","create:crafting/materials/andesite_alloy_block","create:andesite_alloy_block",9},
+    {"create:zinc_ingot","create:crafting/materials/zinc_block_from_compacting","create:zinc_block",9},
+    {"create:raw_zinc","create:crafting/materials/raw_zinc_block","create:raw_zinc_block",9},
+}
+local function packRule(item,id,result,size,provisional)
+    local grid=size==4 and {[1]=item,[2]=item,[4]=item,[5]=item} or
+        {item,item,item,item,item,item,item,item,item}
+    return {item=item,id=id,result=result,size=size,grid=grid,provisional=provisional}
+end
+local allowedPins, pinById = {},{}
+for _,row in ipairs(pins) do
+    local rule=packRule(row[1],row[2],row[3],row[4],true)
+    allowedPins[row[1]],pinById[row[2]]=rule,rule
+end
+local pinnedSpecial={
+    {id="create:crafting/materials/experience_block", result={name=XP_BLOCK,count=1},mode="craft", localOnly=true},
+    {id="minecraft:netherite_scrap", result={name=SCRAP,count=1},mode="smelt", localOnly=true},
+    {id="minecraft:netherite_ingot", result={name=NETHERITE,count=1},mode="craft", localOnly=true},
+}
+local function fallbackRows(query,offset)
+    local rows={}
+    for _,rule in pairs(allowedPins) do
+        if rule.id:find(query,1,true) or rule.result:find(query,1,true) or rule.item:find(query,1,true) then
+            rows[#rows+1]={id=rule.id,mode="craft",result={name=rule.result,count=1},localOnly=true}
+        end
     end
-    return page
+    for _,row in ipairs(pinnedSpecial) do
+        if row.id:find(query,1,true) or row.result.name:find(query,1,true) then rows[#rows+1]=row end
+    end
+    table.sort(rows,function(a,b)return a.id<b.id end)
+    local count=#rows
+    local page={}
+    for i=offset+1,math.min(offset+64,count) do page[#page+1]=rows[i] end
+    return {rows=page,total=count,nextOffset=offset+64<count and offset+64 or -1},nil,"local"
 end
 
-local function findPackingRecipes(core)
-    local recipes,used={},{}
-    local function add(id)
-        local ok,r=pcall(core.recipe,id)
-        if not ok or not r or not r.result or type(r.result.name)~="string" or r.result.count~=1
-            or type(r.ingredients)~="table" or r.ingredientsTruncated then return end
-        local size=#r.ingredients
-        if (size~=4 and size~=9) or (r.width and (r.width~=r.height or r.width*r.height~=size)) then return end
-        for _, option in ipairs(r.ingredients[1] or {}) do
-            local item=option.name
-            local same=type(item)=="string" and not used[item] and not isIgnored(item) and item~=XP_BLOCK
-                and isPackaging(item,r.result.name,#r.ingredients[1]>1)
-            if same then
-                for _,group in ipairs(r.ingredients) do
-                    local found=false
-                    for _,candidate in ipairs(group) do if candidate.name==item then found=true;break end end
-                    if not found then same=false;break end
+-- Peripheral calls yield on real CC main-thread methods. Time-box read-only calls
+-- in a separate coroutine; never cancel or retry an inventory mutation this way.
+probe=function(fn,...)
+    if type(fn)~="function" then return nil,"method unavailable" end
+    local args=table.pack(...)
+    local finished,ok,value=false,nil,nil
+    parallel.waitForAny(function()
+        ok,value=pcall(fn,table.unpack(args,1,args.n))
+        finished=true
+    end,function() sleep(CONFIG.recipe_timeout) end)
+    if not finished then return nil,"API timed out" end
+    if not ok then return nil,tostring(value) end
+    return value
+end
+local function readPage(core,query,offset,kind,provider)
+    local page,err
+    if provider=="catalog" then page,err=probe(core.recipeCatalog,query,offset,kind)
+    else page,err=probe(core.recipes,kind=="blocks" and "block" or query,offset) end
+    if not page then return nil,err end
+    if type(page)~="table" or type(page.rows)~="table" or type(page.nextOffset)~="number"
+        or (page.nextOffset~=-1 and (page.nextOffset<=offset or page.nextOffset%1~=0)) then
+        return nil,"invalid recipe page at offset "..offset
+    end
+    local valid={}
+    for _,row in ipairs(page.rows) do
+        if type(row)~="table" or type(row.id)~="string" or type(row.mode)~="string" then
+            return nil,"invalid recipe row at offset "..offset
+        end
+        valid[#valid+1]=row
+    end
+    page.rows=valid
+    return page
+end
+local function recipePage(core,query,offset,kind,stay)
+    query=query:lower()
+    local err1,err2
+    if not stay or stay=="catalog" then
+        local page
+        page,err1=readPage(core,query,offset,kind,"catalog")
+        if page then return page,nil,"catalog" end
+    end
+    if not stay or stay=="legacy" then
+        local page
+        page,err2=readPage(core,query,offset,kind,"legacy")
+        if page then return page,nil,"legacy" end
+    end
+    if not stay or stay=="local" then return fallbackRows(query,offset) end
+    return nil,err1 or err2 or "recipe source unavailable"
+end
+
+local function isID(id)
+    return type(id)=="string" and id:match("^[a-z0-9_.-]+:[a-z0-9_./-]+$")~=nil
+end
+local function outputNames(input)
+    local path=input:match("^[^:]+:(.+)$")
+    if not path then return {} end
+    local names={}
+    local function alias(p)
+        if p~=path or not p:match("_block$") then
+            names[p.."_block"]=true;names["block_of_"..p]=true;names["block_"..p]=true
+        end
+    end
+    alias(path)
+    alias((path:gsub("_ingot$",""):gsub("_gem$",""):gsub("_alloy$","")))
+    local special=blockAliases[input]
+    if special then names[special:match(":(.+)$")]=true end
+    local pin=allowedPins[input]
+    if pin then names[pin.result:match(":(.+)$")]=true end
+    return names
+end
+
+local recipeRequest, liveRules, nonCompactable = nil,{},{}
+local recipeStage, recipeDetail = "Fallback ready", "Local Vanilla/Create recipes available"
+local function rememberStock(name,src,eligible)
+    local ids={}
+    if eligible then
+        for _,inv in ipairs(src) do
+            for _,item in pairs(inv.slots) do
+                local id=item.name
+                if isID(id) and id~="minecraft:honey_bottle" and not allowedPins[id] and not isIgnored(id)
+                    and id~=XP_BLOCK and id~=DEBRIS and id~=SCRAP and id~=NETHERITE then ids[id]=true end
+            end
+        end
+    end
+    local ordered={}
+    for id in pairs(ids) do ordered[#ordered+1]=id end
+    table.sort(ordered)
+    local key=name..":"..table.concat(ordered,",")
+    if not recipeRequest or recipeRequest.key~=key then
+        if not recipeRequest or recipeRequest.name~=name then liveRules,nonCompactable={},{} end
+        -- Preserve positive rules only for the same Core until the next scan;
+        -- never reuse a negative result for a changed inventory set.
+        nonCompactable={}
+        recipeRequest={name=name,key=key,ids=ordered}
+    end
+end
+local function decodeRule(detail,id,item)
+    if type(detail)~="table" or detail.mode~="craft" or type(detail.result)~="table"
+        or detail.result.count~=1 or not isID(detail.result.name) or detail.result.name==XP_BLOCK
+        or type(detail.ingredients)~="table" or detail.ingredientsUnavailable or detail.ingredientsTruncated then return end
+    local size=#detail.ingredients
+    if (size~=4 and size~=9) or (detail.width and (detail.width~=detail.height or detail.width*detail.height~=size)) then return end
+    if not isPackaging(item,detail.result.name,#(detail.ingredients[1] or {})>1) then return end
+    for _,group in ipairs(detail.ingredients) do
+        local found=false
+        if type(group)=="table" then
+            for _,option in ipairs(group) do if option.name==item then found=true;break end end
+        end
+        if not found then return end
+    end
+    return packRule(item,id,detail.result.name,size,false)
+end
+local function scanRecipes(core,req)
+    local candidateByName, unknown, results, unresolved, checked = {},{},{},{},{}
+    for _,item in ipairs(req.ids) do
+        unknown[item]=true
+        for output in pairs(outputNames(item)) do
+            local bucket=candidateByName[output] or {};candidateByName[output]=bucket
+            bucket[#bucket+1]=item
+        end
+    end
+    local deadline=os.clock()+CONFIG.recipe_scan_budget
+    local calls=0
+    local function inspect(id,items)
+        if not isID(id) then return end
+        local value=checked[id]
+        if value==nil then
+            if calls>=CONFIG.recipe_detail_limit or os.clock()>deadline then
+                for _,item in ipairs(items) do unresolved[item]=true end
+                return
+            end
+            calls=calls+1
+            local result,err=probe(core.recipe,id)
+            value=result or false;checked[id]=value
+            if not result and err and err:find("timed out",1,true) then
+                for _,item in ipairs(items) do unresolved[item]=true end
+            end
+        end
+        for _,item in ipairs(items) do
+            if unknown[item] and not results[item] then
+                local rule=decodeRule(value,id,item)
+                if rule then results[item]=rule
+                elseif type(value)~="table" or value.ingredientsTruncated or value.ingredientsUnavailable
+                    or value.resultUnavailable then unresolved[item]=true end
+            end
+        end
+        if recipeRequest==req then
+            for item,rule in pairs(results) do liveRules[item]=rule end
+        end
+    end
+
+    local provider=type(core.recipeCatalog)=="function" and "catalog" or "legacy"
+    local offset,revision,pages,complete=0,nil,0,false
+    while recipeRequest==req and os.clock()<=deadline and pages<CONFIG.recipe_page_limit do
+        local page,err=readPage(core,"",offset,"blocks",provider)
+        if not page then
+            recipeDetail=tostring(err)
+            if provider=="catalog" and type(core.recipes)=="function" then
+                provider="legacy";offset,revision,pages=0,nil,0
+            else break end
+        else
+            if revision and page.revision~=revision then recipeDetail="recipe revision changed";break end
+            revision=page.revision
+            pages=pages+1
+            recipeStage=provider.." p"..pages
+            for _,row in ipairs(page.rows) do
+                if row.mode=="craft" then
+                    local name=type(row.result)=="table" and row.result.name or nil
+                    local path=(type(name)=="string" and name or row.id):match("([^:/]+)$")
+                    local candidates=candidateByName[path]
+                    if candidates then inspect(row.id,candidates) end
                 end
             end
-            if same then
-                local grid=size==4 and {[1]=item,[2]=item,[4]=item,[5]=item} or
-                    {item,item,item,item,item,item,item,item,item}
-                recipes[#recipes+1]={item=item,id=id,grid=grid,size=size,result=r.result.name}
-                used[item]=true
+            if page.nextOffset<0 then complete=true;break end
+            offset=page.nextOffset
+            sleep(0) -- Leave time for the factory, monitor and modem.
+        end
+    end
+
+    -- Direct lookup is independent of page enumeration. When the page APIs are
+    -- unavailable, try likely stable recipe IDs for the inputs actually in stock.
+    if not complete or provider=="legacy" then
+        local candidates={}
+        for output,items in pairs(candidateByName) do candidates[#candidates+1]={output,items} end
+        table.sort(candidates,function(a,b)return a[1]<b[1] end)
+        for _,entry in ipairs(candidates) do
+            if os.clock()>deadline or recipeRequest~=req or calls>=CONFIG.recipe_detail_limit then break end
+            local output,items=entry[1],entry[2]
+            for _,item in ipairs(items) do
+                if not results[item] then
+                    local namespace=item:match("^([^:]+):")
+                    inspect(namespace..":"..output,{item})
+                    if not results[item] and namespace~="minecraft" then
+                        inspect(namespace..":crafting/materials/"..output,{item})
+                        if not results[item] then inspect(namespace..":crafting/materials/"..output.."_from_compacting",{item}) end
+                    end
+                end
             end
+            sleep(0)
         end
     end
-    local offset,revision=0,nil
+    if recipeRequest~=req then return end
+    liveRules=results
+    nonCompactable={}
+    if complete and provider=="catalog" then
+        for item in pairs(unknown) do
+            if not results[item] and not unresolved[item] then nonCompactable[item]=true end
+        end
+        recipeStage,recipeDetail="Catalog ready",pages.." pages; "..calls.." relevant detail lookups"
+    else
+        recipeStage="Safe fallback"
+        if recipeDetail=="" then recipeDetail="catalog unavailable or scan budget reached" end
+    end
+    return complete and provider=="catalog"
+end
+
+local function recipeWorker()
+    local last, nextTry=nil,0
     while true do
-        local page,err=recipePage(core,"",offset,"blocks")
-        if not page then return nil,err end
-        if revision and page.revision~=revision then return nil,"recipes reloaded; retrying" end
-        revision=page.revision
-        for _,entry in ipairs(page.rows) do if entry.mode=="craft" then add(entry.id) end end
-        if page.nextOffset<0 then
-            for _,id in ipairs({"minecraft:melons","minecraft:melon","minecraft:clay","minecraft:bricks","minecraft:nether_bricks","minecraft:glowstone","minecraft:snow_block"}) do add(id) end
-            return {recipes=recipes,used=used}
+        local req=recipeRequest
+        if req and #req.ids>0 and (req~=last or os.clock()>=nextTry) then
+            local core,name=selectCore()
+            if core and name==req.name then
+                recipeDetail=""
+                local ok,complete=pcall(scanRecipes,core,req)
+                if not ok and recipeRequest==req then
+                    recipeStage,recipeDetail="Safe fallback",tostring(complete)
+                end
+                last,nextTry=req,os.clock()+((ok and complete) and 180 or 35)
+            end
+        elseif req and #req.ids==0 then
+            recipeStage,recipeDetail="Fallback ready","All relevant stocked materials use local recipes"
         end
-        offset=page.nextOffset
+        sleep(1)
     end
+end
+
+local function activeRecipes()
+    local rules={}
+    for _,rule in pairs(allowedPins) do rules[#rules+1]=rule end
+    for _,rule in pairs(liveRules) do rules[#rules+1]=rule end
+    table.sort(rules,function(a,b)return a.item<b.item end)
+    return rules
 end
 
 local function sortStorage(sources, targets, accepts, budget)
@@ -531,8 +800,7 @@ local function sortStorage(sources, targets, accepts, budget)
                         movedTotal,remaining=movedTotal+n,remaining-n
                         attempts=attempts+1
                         if attempts>=budget then
-                            if movedTotal>0 then return movedTotal end
-                            sleep(0);attempts=0
+                            return movedTotal
                         end
                     end
                 end
@@ -545,7 +813,6 @@ end
 local function runSupraCore()
     local vaults,silos,barrels,ordinary,lookup,buffer=getStorage()
     local sources=join(vaults,silos,ordinary)
-    local xpSources=join(sources,barrels)
     -- Only already-formed XP blocks go into barrels; loose nuggets are never routed there.
     sortStorage(sources,barrels,function(id)return id==XP_BLOCK end,CONFIG.startup_store_budget)
     if #vaults==0 and #barrels==0 then supraMessage="Core: no output storage";return end
@@ -557,23 +824,12 @@ local function runSupraCore()
     local current=readSlots(core)
     if not current or next(current) then supraMessage="Core: empty all slots first";return end
     local c={core=core,name=name,barrels=barrels,lookup=lookup}
-    local now=os.clock()
-    if supraCatalogName~=name then supraCatalog,supraCatalogAt=nil,nil;supraCatalogName=name end
-    if not supraCatalogAt or now-supraCatalogAt>=(supraCatalog and 300 or 15) then
-        supraMessage="Core: reading recipes..."
-        local catalog,err=findPackingRecipes(core)
-        supraCatalog,supraCatalogAt=catalog,os.clock()
-        if not catalog then
-            supraMessage="Core: "..tostring(err)
-            print("Recipe API: "..tostring(err))
-        end
-    end
-    if not supraCatalog then return end
     local src=snapshot(sources)
+    rememberStock(name,src,#vaults>0)
     local blocks,xpBlocks=0,0
     local ready=true
     if #barrels>0 then
-        local xp=snapshot(xpSources)
+        local xp=join(src,snapshot(barrels))
         local grid={XP_NUGGET,XP_NUGGET,XP_NUGGET,XP_NUGGET,XP_NUGGET,XP_NUGGET,XP_NUGGET,XP_NUGGET,XP_NUGGET}
         xpBlocks,ready=craftBatch(c,xp,"create:crafting/materials/experience_block",grid,
             math.min(CONFIG.supra_batch,math.floor(amountIn(xp,XP_NUGGET)/9)),XP_BLOCK,barrels)
@@ -603,7 +859,7 @@ local function runSupraCore()
             src=snapshot(sources)
         end
     end
-    local recipes=supraCatalog.recipes
+    local recipes=activeRecipes()
     if #vaults>0 and #recipes>0 then
         local done=0
         for i=1,#recipes do
@@ -612,9 +868,10 @@ local function runSupraCore()
             local total=amountIn(src,r.item)
             if r.item==GOLD then total=total-math.floor((amountIn(src,SCRAP)+amountIn(src,DEBRIS))/4)*4 end
             local n=math.min(CONFIG.supra_batch,math.floor(total/r.size))
-            if n>0 then
+            local paused=r.provisional and (pinBlockedUntil[name..":"..r.id] or 0)>os.clock()
+            if n>0 and not paused then
                 local made
-                made,ready=craftBatch(c,src,r.id,r.grid,n,r.result,vaults)
+                made,ready=craftBatch(c,src,r.id,r.grid,n,r.result,vaults,r.provisional)
                 if not ready then supraMessage="Core: Smart Vault full or unavailable";return end
                 blocks=blocks+made;done=done+1
                 if done>=8 then break end
@@ -624,14 +881,14 @@ local function runSupraCore()
     -- Inbound stock without a compression recipe is stored as-is.
     -- Compactable leftovers and the full netherite chain never enter Smart Vaults as loose output.
     local ordinaryCount=sortStorage(join(silos,ordinary),vaults,function(id)
-        return id and not supraCatalog.used[id] and id~=XP_BLOCK and not isIgnored(id)
+        return id and nonCompactable[id]==true and id~=XP_BLOCK and not isIgnored(id)
             and id~=DEBRIS and id~=SCRAP and id~=NETHERITE
     end,CONFIG.startup_store_budget)
     if ordinaryCount>0 then lastStoreMessage="Stored "..ordinaryCount.." ordinary items" end
     if blocks+xpBlocks>0 then supraMessage=("Core: %d blocks, %d XP blocks"):format(blocks,xpBlocks)
-    elseif #barrels==0 and amountIn(snapshot(xpSources),XP_NUGGET)>0 then supraMessage="Core: connect a normal XP barrel"
+    elseif #barrels==0 and amountIn(src,XP_NUGGET)>0 then supraMessage="Core: connect a normal XP barrel"
     elseif not buffer and (amountIn(src,DEBRIS)>0 or amountIn(src,SCRAP)>0) then supraMessage="Core: connect a processing chest or silo"
-    else supraMessage="Core: scanning storage" end
+    else supraMessage="Core: ready | "..recipeStage end
 end
 
 -- ===================== THREADS =====================
@@ -642,18 +899,38 @@ local browser, previous = nil, {}
 local function openRecipes(query,offset,subpage)
     local core,why=selectCore()
     if not core then print(why);return false end
-    local page,err=recipePage(core,query,offset,"all")
+    local preferred=offset>0 and browser and browser.provider or nil
+    local page,err,provider=recipePage(core,query,offset,"all",preferred)
+    if not page then
+        print("Recipe source stopped responding; returning to page one.")
+        offset,subpage,previous=0,1,{}
+        page,err,provider=recipePage(core,query,0,"all")
+    end
     if not page then print("Recipe API: "..tostring(err));return false end
-    browser={query=query,offset=offset,page=page,subpage=subpage or 1}
-    print("Recipes: "..tostring(page.total or "legacy catalog").." | next / prev / inventory")
+    browser={query=query,offset=offset,page=page,subpage=subpage or 1,provider=provider}
+    print("Recipes ["..provider.."]: "..tostring(page.total or "legacy catalog").." | next / prev / inventory")
     for i=1,math.min(#page.rows,8) do print(page.rows[i].id) end
     return true
 end
 local function showRecipe(id)
     local core,why=selectCore()
     if not core then print(why);return end
-    local ok,r=pcall(core.recipe,id)
-    if not ok or type(r)~="table" then print("Recipe API: "..tostring(r));return end
+    local r,err=probe(core.recipe,id)
+    if type(r)~="table" then
+        local pin=pinById[id]
+        if pin then
+            print(id.." [local fallback]")
+            print(pin.size.."x "..pin.item.." -> 1x "..pin.result)
+            return
+        end
+        for _,entry in ipairs(pinnedSpecial) do
+            if entry.id==id then
+                print(id.." [local fallback] -> "..entry.result.name)
+                return
+            end
+        end
+        print("Recipe API: "..tostring(err));return
+    end
     print(r.id.." ["..r.mode.."]")
     for i,group in ipairs(r.ingredients or {}) do
         local alternatives={}
@@ -674,13 +951,18 @@ local function inputThread()
             local id=line:match("^recipe%s+(%S+)$")
             if line=="recipes" or query then
                 if openRecipes(query or "",0) then previous={} end
+            elseif line=="recipe-status" then
+                print(recipeStage..": "..recipeDetail)
+                print("Local fallback: "..#pins.." recipes. Unknown inputs wait safely.")
             elseif line=="inventory" then browser,previous=nil,{}
             elseif line=="next" and browser then
                 local old=browser
                 local limit=old.visibleRows or 1
                 if old.subpage+limit<=#old.page.rows then old.subpage=old.subpage+limit
                 elseif old.page.nextOffset>=0 and openRecipes(old.query,old.page.nextOffset) then
-                    previous[#previous+1]={offset=old.offset,subpage=old.subpage}
+                    if browser.provider==old.provider then
+                        previous[#previous+1]={offset=old.offset,subpage=old.subpage}
+                    end
                 end
             elseif line=="prev" and browser then
                 local old=browser
@@ -768,7 +1050,7 @@ local function drawFrame()
         rect(m, iy, cw, ih, PANEL)
         local title="INVENTORY  "..#items.." types  |  "..#sources.." sources"
         if browser then
-            title="RECIPES  "..tostring(browser.page.total or "").." | "..browser.query
+            title="RECIPES ["..browser.provider.."] "..tostring(browser.page.total or "").." | "..browser.query
         end
         text(m + 8, iy + 3, title:sub(1,math.floor(cw/5)), GRAY)
 
@@ -841,4 +1123,4 @@ end
 -- Start control immediately. Display initialization and vault scans can recover independently.
 print("=== Create Factory Control ===")
 print("Vault and Supra workers starting in background.")
-parallel.waitForAny(inputThread, renderLoop, autoStoreThread)
+parallel.waitForAny(inputThread, renderLoop, autoStoreThread, recipeWorker)
