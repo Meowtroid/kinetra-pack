@@ -882,4 +882,14 @@ metafile = true
 
 [[files]]
 file = "supra-factory-startup.lua"
-hash = "8d3c1e50d274366f4dd126ae957c284eba0e0cf7e0180f51f952158ab3aa48d6"
+hash = "0ddedbf01d36d546ffb6fd638b49491ee480f34238e130ecc20e133ad2d3fad6"
+
+[[files]]
+file = "config/smeariom-theme.json"
+hash = "862024b91fb14773254cb0eb810eabd7cb7a888cad8e5c6250680afa42bc8ad4"
+preserve = true
+
+[[files]]
+file = "config/smeariom.json"
+hash = "6d4d682247c21ac5ebed97b5974e3951732ed6a7c2215c110e13edb6486a3b63"
+preserve = true
