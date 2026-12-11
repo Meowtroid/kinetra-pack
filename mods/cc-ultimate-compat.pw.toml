@@ -1,0 +1,8 @@
+name = "CC: Ultimate Compat"
+filename = "cc_ultimate_compat-1.0.4.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/Meowtroid/kinetra-pack/main/files/cc_ultimate_compat-1.0.4.jar"
+hash-format = "sha256"
+hash = "0b588095d7d0ed48379ed8973ca96f54ba9d6a8b477b2940a517179263f7757b"
