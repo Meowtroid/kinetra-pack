@@ -891,5 +891,5 @@ preserve = true
 
 [[files]]
 file = "config/smeariom.json"
-hash = "6d4d682247c21ac5ebed97b5974e3951732ed6a7c2215c110e13edb6486a3b63"
+hash = "bb6e6577e089c002d9d02e6dd4e3e281b6c0b5d573755d0bebb35cc6b887ddf9"
 preserve = true
