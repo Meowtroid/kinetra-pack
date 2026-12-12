@@ -21,7 +21,7 @@
   "enableTickCulling": true,
   "tickCullDistance": 24,
   "tickCullRate": 4,
-  "renderScaleOn": true,
+  "renderScaleOn": false,
   "renderScale": 75,
   "renderScaleLagOnly": true,
   "entityCullDistance": 96,
