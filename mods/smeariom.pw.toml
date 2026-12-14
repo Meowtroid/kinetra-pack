@@ -1,12 +1,12 @@
 name = "Smeariom"
-filename = "smeariom-1.0.6-neoforge-1.21.1-1.jar"
+filename = "smeariom-1.0.7-neoforge-1.21.1.jar"
 side = "client"
 
 [download]
-url = "https://mediafilez.forgecdn.net/files/10206/522/smeariom-1.0.6-neoforge-1.21.1-1.jar"
+url = "https://mediafilez.forgecdn.net/files/10260/208/smeariom-1.0.7-neoforge-1.21.1.jar"
 hash-format = "sha256"
-hash = "053bc93d4e0b861a24ed463f5b99182f84777518b4e649eafb88bba4f54f2800"
+hash = "9179da97fd9460bee9ff3c73e29b8f1c96a1b742c4407e6da21db5b908dc0e39"
 
 [update.curseforge]
 project-id = 1830071
-file-id = 10206522
+file-id = 10260208
