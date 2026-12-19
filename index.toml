@@ -782,7 +782,7 @@ metafile = true
 
 [[files]]
 file = "mods/cc-ultimate-compat.pw.toml"
-hash = "6dafc9871b038849e3656adbea5e279a1d5f1dea3a13fb9c117bac9cc551531b"
+hash = "4bf931c179cc087889b518a3a1cc6bdb65ba8eca6174451883c1b2e1656d5e4d"
 metafile = true
 
 [[files]]
@@ -876,20 +876,5 @@ hash = "3f67cd5edd3f07b5b52fa99f7df7231429bb1fd2adba6790b85da9e74ea84d88"
 metafile = true
 
 [[files]]
-file = "mods/smeariom.pw.toml"
-hash = "1165567fd53ac8422ee2d346e76f48961184e27ebf991e3915d3dc81c1c367aa"
-metafile = true
-
-[[files]]
 file = "supra-factory-startup.lua"
-hash = "0ddedbf01d36d546ffb6fd638b49491ee480f34238e130ecc20e133ad2d3fad6"
-
-[[files]]
-file = "config/smeariom-theme.json"
-hash = "862024b91fb14773254cb0eb810eabd7cb7a888cad8e5c6250680afa42bc8ad4"
-preserve = true
-
-[[files]]
-file = "config/smeariom.json"
-hash = "bb6e6577e089c002d9d02e6dd4e3e281b6c0b5d573755d0bebb35cc6b887ddf9"
-preserve = true
+hash = "af5ef9659e9193871a17ec2c8da106b91fd6147ef7fae87c51665b19263baa80"
