@@ -99,6 +99,222 @@ local join=gap>0 and " | " or ""
     if m.blit then m.blit(table.concat(labels),table.concat(fg),table.concat(bg))
     else m.write(table.concat(labels)) end
 end
+
+do
+    -- Fixed 3x5 bitmap glyphs leave the monitor's pixels available for data.
+    -- The GPU API consumes unsigned ARGB pixels; no CC text scaling involved.
+    local atlas={}
+    for c,pattern in ([[
+A 25755 B 65656 C 34443 D 65556 E 74647 F 74644 G 34553 H 55755 I 11111 J 11152 K 55655 L 44447 M 57555 N 57575 O 25552 P 65644 Q 25573 R 65655 S 34216 T 72222 U 55557 V 55552 W 55575 X 55255 Y 55222 Z 71247
+0 75557 1 11111 2 71247 3 71217 4 55711 5 74617 6 74657 7 71111 8 75757 9 75717 : 01010 . 00001 , 00011 | 11111 - 00700 / 11244 + 02720 ( 12421 ) 42124 ! 11101 ? 61202 _ 00007 [ 32223 ] 64446 = 07070 % 51245 & 25253 # 57575 ' 11000 * 05250 @ 25747
+    ]]):gmatch("(%S)%s+([0-7]+)") do
+        local rows={}
+        for i=1,5 do rows[i]=tonumber(pattern:sub(i,i)) end
+        atlas[c]=rows
+    end
+    local letters={["ä"]="AE",["ö"]="OE",["ü"]="UE",["Ä"]="AE",["Ö"]="OE",["Ü"]="UE",["ß"]="SS"}
+    local function standard(value)
+        local str=tostring(value or "")
+        for from,to in pairs(letters) do str=str:gsub(from,to) end
+        return str:upper():gsub("[^ -~]","?")
+    end
+    local function charWidth(c,spacing)
+        return (c==" " and 2 or (c=="I" or c==":" or c=="." or c=="," or c=="|" or c=="!" or c=="'" or c=="1") and 1 or 3)+spacing
+    end
+    local function txtWidth(str,spacing)
+        if str=="" then return 0 end
+        local n=-spacing
+        for i=1,#str do n=n+charWidth(str:sub(i,i),spacing) end
+        return n
+    end
+    local function num(value,short)
+        local n=tonumber(value) or 0
+        if not short or n<10000 then return tostring(n) end
+        local d,unit=n>=1000000 and 1000000 or 1000,n>=1000000 and "M" or "K"
+        return (string.format("%.1f",n/d):gsub("%.0$",""))..unit
+    end
+    local function fragments(label,width,spacing)
+        local parts={}
+        local rest=label
+        while #rest>0 and txtWidth(rest,spacing)>width do
+            local at,last=1
+            while at<#rest and txtWidth(rest:sub(1,at+1),spacing)<=width do
+                at=at+1
+                if rest:sub(at,at)==" " then last=at end
+            end
+            if last then at=last end
+            parts[#parts+1]=rest:sub(1,at):gsub("%s+$","")
+            rest=rest:sub(at+1):gsub("^%s+","")
+        end
+        if rest~="" then parts[#parts+1]=rest end
+        if #parts==0 then parts[1]="?" end
+        return parts
+    end
+    local function argb(rgb) return 0xFF000000+rgb end
+    local function pixels(p,x,y,text,fg,bg,spacing,height)
+        if text=="" then return end
+        local width=txtWidth(text,spacing)
+        local buffer={}
+        for i=1,width*height do buffer[i]=argb(bg) end
+        local offset=0
+        for i=1,#text do
+            local c=text:sub(i,i)
+            local g=c==" " and nil or atlas[c] or atlas["?"]
+            local cw=charWidth(c,spacing)-spacing
+            if g and c~=" " then
+                for yy=1,height do
+                    local row=g[height==4 and (yy>=3 and yy+1 or yy) or yy]
+                    for xx=1,cw do
+                        if math.floor(row/2^(cw-xx))%2==1 then
+                            buffer[(yy-1)*width+offset+xx]=argb(fg)
+                        end
+                    end
+                end
+            end
+            offset=offset+cw+spacing
+        end
+        p.drawBuffer(x+1,y+1,width,1,table.unpack(buffer))
+    end
+    local faces={
+        {0.5,-0.5,-0.5, 0.5,0.5,-0.5, -0.5,0.5,-0.5, -0.5,-0.5,-0.5, 0x43D9B6},
+        {-0.5,-0.5,0.5, -0.5,0.5,0.5, 0.5,0.5,0.5, 0.5,-0.5,0.5, 0x2BB28D},
+        {-0.5,-0.5,-0.5, -0.5,0.5,-0.5, -0.5,0.5,0.5, -0.5,-0.5,0.5, 0x235E80},
+        {0.5,-0.5,0.5, 0.5,0.5,0.5, 0.5,0.5,-0.5, 0.5,-0.5,-0.5, 0x3D87B3},
+        {0.5,0.5,-0.5, 0.5,0.5,0.5, -0.5,0.5,0.5, -0.5,0.5,-0.5, 0xC2F0C0},
+        {-0.5,-0.5,-0.5, -0.5,-0.5,0.5, 0.5,-0.5,0.5, 0.5,-0.5,-0.5, 0x1C5971},
+    }
+    local function badge(out,w)
+        if out.noBadge or not out.tomDevice.createWindow3D then return false end
+        local p=out.tomDevice
+        if not out.scene or out.badgeWidth~=w then
+            out.scene=p.createWindow3D(w-24,1,24,13)
+            out.scene.glFrustum(70,0.1,50)
+            out.scene.glDirLight(0,0,-1)
+            out.badgeWidth=w
+        end
+        local gl=out.scene
+        gl.clear()
+        gl.glLoadIdentity()
+        gl.glDisable(0xDE1)
+        gl.glTranslate(0,0,1.9)
+        gl.glRotate(26,1,0,0)
+        gl.glRotate((os.clock()*22)%360,0,1,0)
+        gl.glBegin()
+        for _,face in ipairs(faces) do
+            local c=face[13]
+            gl.glColor(math.floor(c/65536)%256,math.floor(c/256)%256,c%256)
+            for _,i in ipairs({1,4,7,1,7,10}) do gl.glVertex(face[i],face[i+1],face[i+2]) end
+        end
+        gl.glEnd()
+        gl.render()
+        gl.sync()
+        return true
+    end
+    local function pack(rows,nameWidth,spacing,capacity)
+        local groups, total={},0
+        for i,row in ipairs(rows) do
+            local line=fragments(standard(row.label),nameWidth,spacing)
+            groups[i]=line
+            total=total+#line
+        end
+        local best,used,balance=0,0,math.huge
+        for i=0,#groups do
+            if i>=1 then used=used+#groups[i] end
+            local m=math.max(used,total-used)
+            if m<balance then balance,best=m,i end
+        end
+        return groups,best,balance<=capacity
+    end
+    local function make(rows,w,h,top)
+        local col=math.floor((w-3)/2)
+        for _,mode in ipairs({{1,5,6,false},{1,5,5,false},{1,5,5,true},{1,4,4,true},{0,5,5,true},{0,4,4,true}}) do
+            local sp,gh,rh,short=table.unpack(mode)
+            local stock,made=txtWidth("STK",sp),txtWidth("NEW",sp)
+            local values={}
+            for i,row in ipairs(rows) do
+                local st,mk=num(row.stock,short),num(row.made,short)
+                values[i]={st,mk}
+                stock=math.max(stock,txtWidth(st,sp));made=math.max(made,txtWidth(mk,sp))
+            end
+            local cap=math.floor((h-top)/rh)
+            local nameWidth=col-stock-made-10
+            if nameWidth>=12 and cap>0 then
+                local groups,split,fit=pack(rows,nameWidth,sp,cap)
+                local layout={col=col,sp=sp,gh=gh,rh=rh,short=short,cap=cap,values=values,
+                    stock=stock,made=made,groups=groups,split=split,fit=fit,top=top}
+                if fit then return layout end
+                if mode[1]==0 and mode[2]==4 then return layout end
+            end
+        end
+    end
+    function displayStats.tomOverview(out,w,h,status,cores,blocks,rows)
+        local p=out.tomDevice
+        local bg,panel,alt,fg,muted,teal=0x101821,0x1B2C3B,0x182632,0xEFF5FA,0xAEC2CD,0x72EAC9
+        local top=h>=54 and 20 or 13
+        local lay=make(rows,w,h,top)
+        if not lay then return false end
+        out.fill(bg)
+        out.filledRectangle(0,0,w,top-6,panel)
+        local pageTitle=("FACTORY  |  %d ITEMS"):format(#rows)
+        if txtWidth(pageTitle,1)>w-27 then pageTitle="FACTORY" end
+        pixels(p,2,1,pageTitle,teal,panel,1,5)
+        local detail=standard(status)
+        if h>=54 then
+            local info=("CORES %d  BLOCKS %d  %d X %d"):format(cores,blocks,w,h)
+            local infoW,detailW=txtWidth(info,1),txtWidth(detail,1)
+            if infoW<=w-30 then pixels(p,2,7,info,muted,panel,1,5) end
+            if detailW<=w-30 and txtWidth(pageTitle,1)+detailW+32<=w then
+                pixels(p,w-27-detailW,1,detail,0xF5DF86,panel,1,5)
+            end
+        end
+        local tileOK,tile=true,false
+        if top>=20 and w>=110 then tileOK,tile=pcall(badge,out,w) end
+        if not tileOK then
+            rethrowTerminated(tile)
+            out.noBadge=true
+            print("Tom's 3D badge unavailable: "..tostring(tile))
+        end
+        if not lay.fit then
+            -- Never hide the geometry limit or silently flicker between pages.
+            local note="DISPLAY FULL - ADD MONITOR BLOCKS"
+            if txtWidth(note,1)>w-4 then note="DISPLAY FULL" end
+            if txtWidth(note,1)<=w-4 then pixels(p,2,top-5,note,0xF5DF86,bg,1,5) end
+        else
+            for col=0,1 do
+                local x=col*(lay.col+3)
+                local stockX=x+lay.col-lay.stock-lay.made-5
+                local madeX=x+lay.col-lay.made-2
+                pixels(p,x+2,top-5,"ITEM",muted,bg,lay.sp,lay.gh)
+                pixels(p,stockX,top-5,"STK",muted,bg,lay.sp,lay.gh)
+                pixels(p,madeX,top-5,"NEW",muted,bg,lay.sp,lay.gh)
+            end
+        end
+        out.filledRectangle(lay.col+1,top-5,1,h-top+5,panel)
+        local shown=0
+        for col=0,1 do
+            local x=col*(lay.col+3)
+            local stockRight=x+lay.col-lay.made-5
+            local madeRight=x+lay.col-2
+            local y=top
+            for i=(col==0 and 1 or lay.split+1),(col==0 and lay.split or #rows) do
+                local lines=lay.groups[i]
+                if y+#lines*lay.rh>h then break end
+                local base=i%2==0 and alt or bg
+                if base~=bg then out.filledRectangle(x,y,lay.col,#lines*lay.rh,base) end
+                for j,name in ipairs(lines) do pixels(p,x+2,y+(j-1)*lay.rh,name,fg,base,lay.sp,lay.gh) end
+                local values=lay.values[i]
+                pixels(p,stockRight-txtWidth(values[1],lay.sp),y,values[1],muted,base,lay.sp,lay.gh)
+                pixels(p,madeRight-txtWidth(values[2],lay.sp),y,values[2],teal,base,lay.sp,lay.gh)
+                shown=shown+1
+                y=y+#lines*lay.rh
+            end
+        end
+        out.overviewShown,out.overviewTotal=shown,#rows
+        out.sync()
+        displayStats.page,displayStats.pageCount,displayStats.pageClock=1,1,nil
+        return true
+    end
+end
 function displayStats.gpuOptions()
     local routes={}
     for _,n in ipairs(peripheral.getNames()) do
@@ -148,6 +364,10 @@ function displayStats.gpuCommand(line)
             print("Tom's GPU: automatic selection")
         else
             print("Tom's GPU: "..(gpuName or "not connected"))
+            if gpu and gpu.tomDevice then
+                local w,h,bw,bh,px=gpu.getSize()
+                print(("%d x %d pixels | %d x %d blocks at %d px"):format(w,h,bw,bh,px))
+            end
             for _,n in ipairs(peripheral.getNames()) do
                 if peripheral.hasType(n,"tm_gpu") then print(n) end
             end
@@ -297,6 +517,7 @@ local function bindGPU()
     end
     gpu,gpuName={
         label="TOM GPU", fontWidth=9, lineHeight=10, headerHeight=12,
+        tomDevice=p,
         getSize=p.getSize,
         alive=function() local x,y,mx,my=p.getSize();return x>=48 and y>=25 and mx>0 and my>0 end,
         fill=function(color) p.fill(argb(color)) end,
@@ -3591,6 +3812,10 @@ end
 local function drawFrame()
     if not display() then return end
     local w,h=gpu.getSize()
+    if gpu.tomDevice and gpu.tomDevice.drawBuffer then
+        return displayStats.tomOverview(gpu,w,h,Perf.diagnostic(),Perf.cores,Perf.blocks,
+            itemRows(displayStats.items or {},activeView=="production"))
+    end
     if type(w)=="number" and type(h)=="number" and w>0 and h>0 then screenW,screenH=w,h end
     frameStarted=true
     local status,color=Perf.diagnostic()
