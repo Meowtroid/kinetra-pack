@@ -782,7 +782,7 @@ metafile = true
 
 [[files]]
 file = "mods/cc-ultimate-compat.pw.toml"
-hash = "4bf931c179cc087889b518a3a1cc6bdb65ba8eca6174451883c1b2e1656d5e4d"
+hash = "4e1b73fea9cba9d83ebbc1a76192ccb55147b86b5cba4601c980c4e8fb1360f5"
 metafile = true
 
 [[files]]
@@ -877,4 +877,4 @@ metafile = true
 
 [[files]]
 file = "supra-factory-startup.lua"
-hash = "af5ef9659e9193871a17ec2c8da106b91fd6147ef7fae87c51665b19263baa80"
+hash = "564620ff707cc4dd983e04c430575a276e2d3248cd41157eb20d4fe0dc50f665"
