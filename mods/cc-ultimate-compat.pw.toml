@@ -1,8 +1,8 @@
 name = "CC: Ultimate Compat"
-filename = "cc_ultimate_compat-2.0.5.jar"
+filename = "cc_ultimate_compat-3.0.0-beta.4.jar"
 side = "both"
 
 [download]
-url = "https://kinetra-labs-web.shrewdgoby8192.chatgpt.site/downloads/2026.12.19-ccuc205/cc_ultimate_compat-2.0.5.jar"
+url = "https://kinetra-labs-web.shrewdgoby8192.chatgpt.site/downloads/2026.12.20-ccuc300-beta4/cc_ultimate_compat-3.0.0-beta.4.jar"
 hash-format = "sha256"
-hash = "30162760f9a8e0de827e8463dc7b3f79e23c969f602f6a78668e8cefcddd3705"
+hash = "b23b4d34d74ddea648b57446a9d8ffce298ab95b9246ea90fb28984be6f275db"
