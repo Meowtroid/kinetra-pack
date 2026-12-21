@@ -1,11 +1,11 @@
 name = "Kinetra Labs"
-version = "2026.12.21-ccuc402"
+version = "2026.12.21-ccuc403"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "ff060b41c051369ac448435f6e22d68a822714104ae37a54f946f898a7ac8f93"
+hash = "eeef95694f8916820f32928b3977c1d6d00e95a4b94e5775d71f3cc77a9aa837"
 
 [versions]
 minecraft = "1.21.1"
